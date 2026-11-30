@@ -32,6 +32,25 @@ Et WordPress-plugin til begivenheder med SEO, gentagelser, relationer og import 
 1. Upload plugin-mappen til `/wp-content/plugins/wp-events`
 2. Aktivér via WordPress admin
 
+## Nulstil plugin
+Administrators kan gendanne pluginet til en tom starttilstand under **WP Events → Settings** nederst på siden. Skriv `RESET` for at bekræfte.
+
+Nulstillingen sletter:
+- Alle events, venues og arrangører (inkl. papirkurv)
+- Kategorier og tags
+- Plugin-indstillinger (gendannes til standard)
+- Tribe import-markører, så events kan importeres igen
+
+Nulstillingen sletter **ikke** WooCommerce-produkter, ordrer, mediefiler eller WordPress-brugere.
+
+```sh
+# Nulstil plugin via WP-CLI
+wp wpevents reset
+
+# Nulstil uden bekræftelsesprompt
+wp wpevents reset --yes
+```
+
 ## Import fra The Events Calendar
 
 ### Via Admin Interface
@@ -76,6 +95,9 @@ wp wpevents reset-import
 
 # Nulstil uden bekræftelsesprompt
 wp wpevents reset-import --yes
+
+# Nulstil hele pluginet (sletter events, venues, arrangører og indstillinger)
+wp wpevents reset --yes
 ```
 
 ## iCal Eksport
