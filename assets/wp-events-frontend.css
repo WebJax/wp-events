@@ -323,10 +323,15 @@
     margin: 0;
 }
 
+/* Single Event Template */
+.wp-events-single-page {
+    margin-top: 70px;
+}
+
 /* Event Archive & Taxonomy Templates */
 .wp-events-archive-page,
 .wp-events-taxonomy-page {
-    padding: 40px 0;
+    padding: 80px 0;
 }
 
 .wp-events-archive-page .container, .wp-events-taxonomy-page .container {
@@ -405,7 +410,15 @@
     border-radius: 4px;
     background: white;
     min-width: 150px;
+    /* font-family: inherit; */
     font-size: 1rem;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="%23333" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 10px center; /* justér denne værdi for at flytte pilen */
+    padding-right: 20px; /* plads til pilen, så teksten ikke rammer den */
 }
 
 .filter-actions {
@@ -487,7 +500,6 @@
 }
 
 .event-content {
-    padding: 20px;
 }
 
 .event-title {
@@ -504,10 +516,6 @@
 
 .event-title a:hover {
     color: var(--wpevents-color-primary, var(--primary-color));
-}
-
-.event-categories {
-    margin-bottom: 15px;
 }
 
 .event-category a {
@@ -546,7 +554,11 @@
 
 .event-read-more {
     display: inline-block;
-    background: var(--wpevents-color-primary, var(--primary-color));
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(
+    --wpevents-color-primary, var(--wp--preset--color--primary));
     color: white;
     padding: 8px 16px;
     border-radius: 6px;
@@ -633,7 +645,7 @@
 }
 
 .event-title {
-    font-size: 2.5rem;
+    font-size: 2rem;
     font-weight: 700;
     margin-bottom: 1rem;
     color: #333;
@@ -646,24 +658,25 @@
     display: grid;
     grid-template-areas:
         'date date'
-        'venue organizer'
-        'venue taxonomy';
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-    padding-block: 1.5rem;
+        'venue event-org-tax';
+    padding-top: 1rem;
     padding-inline: 1rem;
-    justify-content: space-between;
+    justify-content: stretch;
 }
 
 .event-meta .event-date {
     grid-area: date;
-    font-size: 1.8rem;
+    padding-inline: 0;
+    font-size: 1.6rem;
+}
+
+.wp-events-archive .event-date {
+    padding-inline: 0;
 }
 
 .event-venue {
     grid-area: venue;
     align-items: self-start;
-    margin-left: .5rem;
 }
 
 i.icon-location:before {
@@ -672,19 +685,23 @@ i.icon-location:before {
 
 i.icon-location:before {
     margin-left: -.2rem;
+}
+
+.event-org-tax {
+	grid-area: event-org-tax;
+	padding: 2rem;
 }
 
 .event-organizers {
-    grid-area: organizer;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
 }
 
 .event-taxonomy {
-    grid-area: taxonomy;
     display: flex;
-    margin-top: 1rem;
+    margin-block: 0 1rem;
+    flex-wrap: wrap;
     flex-direction: column;
     align-items: flex-end;
 }
@@ -707,7 +724,10 @@ i.icon-location:before {
 }
 
 .event-organizers a {
-    margin-right: .3rem;
+    margin-block: 0;
+    font-weight: 700;
+    text-align: end;
+	line-height: normal;
 }
 
 .event-venue a:hover,
@@ -717,19 +737,25 @@ i.icon-location:before {
 
 .event-categories,
 .event-tags {
-    margin-block: 0rem;
-    text-align: end;
-    width: 75%;
+    text-align: right;
+    line-height: 1.5;
 }
 
-.event-categories strong,
-.event-tags strong {
-    display: block;
-    color: #333;
+.event-categories h5,
+.event-tags h5 {
+	margin-block: 1rem .3rem;
 }
 
 .event-category,
-.event-tag {margin-inline: .3rem;line-height: 2;}
+.event-tag {
+	margin-inline: .3rem;
+	line-height: 0;
+}
+
+.event-categories span:last-child, 
+.event-tags span:last-child {
+    margin-right: 0;
+}
 
 .event-category a,
 .event-tag a {
@@ -738,9 +764,11 @@ i.icon-location:before {
     padding: 0.25rem 0.75rem;
     border-radius: 20px;
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.6rem;
     border: 1px solid #dee2e6;
     transition: all 0.3s ease;
+    line-height: 0;
+    white-space: nowrap;
 }
 
 .event-category a:hover,
@@ -752,16 +780,8 @@ i.icon-location:before {
 
 /* Event Content */
 .event-content {
-    width: 95%;
-    font-size: 1.1rem;
-    line-height: 1.7;
-    color: #333;
-    padding: 1px 20px 20px;
+    padding-inline: 3rem;
     margin-inline: auto;
-    margin-top: -64px;
-    background-color: #ffffffa1;
-    z-index: 1;
-    position: relative;
 }
 
 .event-content p {
@@ -779,13 +799,27 @@ i.icon-location:before {
     color: #333;
 }
 
+.venue-info h2 {
+    margin: 0;
+    line-height: 1;
+    font-size: 1.6rem;
+    font-weight: 700;
+    padding-bottom: .5rem;
+}
+
+.event-venue-details h5, .event-organizers h5 {
+    margin-block: 0 .5rem;
+}
+
+.event-venue-details h5 {
+    display: none;
+}
+
 /* Venue Details */
 .event-venue-details {
     background: #f8f9fa;
     padding: 2rem;
     border-radius: 8px;
-    margin-bottom: 2rem;
-    border-left: 4px solid var(--wpevents-color-primary, var(--wp--preset--color--primary, #007cba));
 }
 
 .event-venue-details h3 {
@@ -801,9 +835,11 @@ i.icon-location:before {
     font-size: 1.25rem;
 }
 
+
+
 .venue-address,
 .venue-contact {
-    margin-bottom: 1rem;
+    margin-bottom: 0rem;
 }
 
 .venue-contact a {
@@ -837,6 +873,7 @@ i.icon-location:before {
 .prev-event a,
 .next-event a {
     display: block;
+	line-height: normal;
     padding: 1rem;
     background: #f8f9fa;
     border: 1px solid #dee2e6;
@@ -894,12 +931,11 @@ i.icon-location:before {
 
 /* Responsive Design for Single Event */
 @media (max-width: 768px) {
-    .event-title {
-        font-size: 2rem;
-    }
-    
     .event-meta {
         font-size: 1rem;
+        row-gap: 0rem;
+        padding-block: .5rem;
+        padding-inline: .5rem;
     }
     
     .event-navigation {
@@ -912,7 +948,8 @@ i.icon-location:before {
     }
     
     .event-venue-details {
-        padding: 1.5rem;
+        padding: 0;
+        margin-bottom: 0rem;
     }
     
     .wp-events-single-page .container {
@@ -956,8 +993,22 @@ i.icon-location:before {
 }
 
 @media (max-width: 480px) {
+    .event-featured-image img {
+        width: 250vw;
+        max-width: 300vw;
+        margin-left: -75vw;
+        margin-top: 40px;
+        height: auto;
+        object-fit: cover;
+    }
+    
     .event-content {
         padding: 15px;
+        margin-top: -30px;
+    }
+
+    .event-content p:first-child {
+        margin-top: 0;
     }
     
     .archive-title,
@@ -1206,6 +1257,7 @@ i.icon-location:before {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    margin: 0;
 }
 
 .event-card-list .event-header-section {
@@ -1219,11 +1271,16 @@ i.icon-location:before {
 }
 
 .event-card-list .event-categories {
-    margin-bottom: 10px;
+    text-align: left;
+    width: auto;
+    margin: 0;
 }
 
 .event-card-list .event-meta {
     display: flex;
+    background-color: white;
+    padding: 0;
+    margin: 0;
     flex-wrap: wrap;
     gap: 15px;
     margin-bottom: 10px;
@@ -1357,7 +1414,11 @@ i.icon-location:before {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0px;
+    padding: 0;
+    margin-top: 0;
 }
 
 .event-card-compact .event-title {
@@ -1378,6 +1439,9 @@ i.icon-location:before {
     gap: 15px;
     font-size: 0.85rem;
     color: #666;
+    margin: 0;
+    padding: 0;
+    background-color: white;
 }
 
 .event-card-compact .event-time,
@@ -1385,10 +1449,11 @@ i.icon-location:before {
     display: flex;
     align-items: center;
     gap: 5px;
+    margin-bottom: 0;
 }
 
 .event-card-compact .event-category-badge {
-    display: inline-block;
+    display: inline;
     background: #f0f0f0;
     color: #555;
     padding: 3px 10px;
@@ -1564,4 +1629,34 @@ i.icon-location:before {
 
 .wp-events-related-events h2 {
     margin-bottom: 1.25rem;
+}
+
+.event-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 3px;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+.event-cancelled {
+    background: #dc3545;
+    color: #fff;
+}
+.event-postponed {
+    background: #ffc107;
+    color: #000;
+}
+.event-rescheduled {
+    background: #17a2b8;
+    color: #fff;
+}
+.event-sold-out {
+    background: #6c757d;
+    color: #fff;
+}
+.event-completed {
+    background: #28a745;
+    color: #fff;
 }
