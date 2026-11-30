@@ -68,7 +68,7 @@ $categories = get_the_terms( $event_id, 'event_category' );
     <?php if ( has_post_thumbnail() ) : ?>
         <div class="event-image">
             <a href="<?php the_permalink(); ?>">
-                <?php the_post_thumbnail( 'medium' ); ?>
+                <?php the_post_thumbnail( 'large' ); ?>
             </a>
         </div>
     <?php endif; ?>
