@@ -54,20 +54,21 @@ get_header(); ?>
             $categories = get_the_terms( $event_id, 'event_category' );
             $tags = get_the_terms( $event_id, 'event_tag' );
         ?>
-            <article class="single-event">
+			<?php if ( has_post_thumbnail() ) : ?>
+			<div class="event-featured-image">
+				<?php the_post_thumbnail( 'large' ); ?>
+			</div>
+			<?php endif; ?>
+			<article class="single-event">
                 <header class="event-header">
-                    <?php if ( has_post_thumbnail() ) : ?>
-                        <div class="event-featured-image">
-                            <?php the_post_thumbnail( 'large' ); ?>
-                        </div>
-                    <?php endif; ?>
+
                     
-                    <h1 class="event-title"><?php the_title(); ?></h1>
+                    <h1 class="event-title"><?php the_title(); ?><?php wpevents_the_status_badge(); ?></h1>
                     
                     <div class="event-meta">
                         <?php if ( $formatted_start ) : ?>
                             <div class="event-date">
-                                <span class="dashicons dashicons-calendar-alt"></span>
+                                <span class="icon-calendar"></span>
                                 <time datetime="<?php echo esc_attr( $start_date ); ?>">
                                     <?php echo esc_html( $formatted_start ); ?>
                                     <?php if ( $formatted_end && $formatted_end !== $formatted_start ) : ?>
@@ -90,7 +91,7 @@ get_header(); ?>
                                 <div class="event-venue-details">
                                     <h5><?php esc_html_e( 'Venue Information', 'wp-events' ); ?></h5>
                                     <div class="venue-info">
-                                        <h2><?php echo esc_html( $venue->post_title ); ?></h2>
+                                        <h3><?php echo esc_html( $venue->post_title ); ?></h3>
                                         
                                         <?php if ( $address || $city || $postal_code || $country ) : ?>
                                             <div class="venue-address">
@@ -120,7 +121,7 @@ get_header(); ?>
                                 </div>
                             <?php endif; ?>
                         <?php endif; ?>
-                        
+                        <div class="event-org-tax">
                         <?php if ( is_array( $organizer_ids ) && ! empty( $organizer_ids ) ) : ?>
                             <div class="event-organizers">
                                 <h5><span class="dashicons dashicons-admin-users"></span><?php esc_html_e( 'Organizer', 'wp-events' ); ?></h5>
@@ -147,7 +148,7 @@ get_header(); ?>
                             <div class="event-taxonomy">
                                 <?php if ( $categories && ! is_wp_error( $categories ) ) : ?>
                                     <div class="event-categories">
-                                        <strong><?php esc_html_e( 'Categories', 'wp-events' ); ?></strong>
+                                        <h5><?php esc_html_e( 'Categories', 'wp-events' ); ?></h5>
                                         <?php foreach ( $categories as $category ) : ?>
                                             <span class="event-category">
                                                 <a href="<?php echo esc_url( get_term_link( $category ) ); ?>">
@@ -160,7 +161,7 @@ get_header(); ?>
                                 
                                 <?php if ( $tags && ! is_wp_error( $tags ) ) : ?>
                                     <div class="event-tags">
-                                        <strong><?php esc_html_e( 'Tags', 'wp-events' ); ?></strong>
+                                        <h5><?php esc_html_e( 'Tags', 'wp-events' ); ?></h5>
                                         <?php foreach ( $tags as $tag ) : ?>
                                             <span class="event-tag">
                                                 <a href="<?php echo esc_url( get_term_link( $tag ) ); ?>">
@@ -172,6 +173,7 @@ get_header(); ?>
                                 <?php endif; ?>
                             </div>
                         <?php endif; ?>
+						</div>
                     </div>
                 </header>
 
@@ -189,7 +191,7 @@ get_header(); ?>
                         <?php if ( $prev_event ) : ?>
                             <div class="prev-event">
                                 <a href="<?php echo esc_url( get_permalink( $prev_event->ID ) ); ?>" rel="prev">
-                                    <span class="nav-subtitle"><?php esc_html_e( 'Previous Event', 'wp-events' ); ?></span>
+                                    <span class="nav-subtitle"><?php esc_html_e( 'Forrige Event', 'wp-events' ); ?></span>
                                     <span class="nav-title"><?php echo esc_html( get_the_title( $prev_event->ID ) ); ?></span>
                                 </a>
                             </div>
@@ -198,7 +200,7 @@ get_header(); ?>
                         <?php if ( $next_event ) : ?>
                             <div class="next-event">
                                 <a href="<?php echo esc_url( get_permalink( $next_event->ID ) ); ?>" rel="next">
-                                    <span class="nav-subtitle"><?php esc_html_e( 'Next Event', 'wp-events' ); ?></span>
+                                    <span class="nav-subtitle"><?php esc_html_e( 'Næste Event', 'wp-events' ); ?></span>
                                     <span class="nav-title"><?php echo esc_html( get_the_title( $next_event->ID ) ); ?></span>
                                 </a>
                             </div>
@@ -207,7 +209,7 @@ get_header(); ?>
                     
                     <div class="back-to-events">
                         <a href="<?php echo esc_url( get_post_type_archive_link( 'event' ) ); ?>" class="btn btn-outline">
-                            <?php esc_html_e( '← Return to all events', 'wp-events' ); ?>
+                            <?php esc_html_e( '← Tilbage til alle events', 'wp-events' ); ?>
                         </a>
                     </div>
                 </footer>
