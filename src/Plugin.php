@@ -97,10 +97,12 @@ class Plugin {
 		Recurrence::init();
 		Settings::init();
 		Cleanup::init();
+		Reset::init();
 		Tribe::register();
 
 		if ( defined( 'WP_CLI' ) && class_exists( 'WP_CLI' ) ) {
 			TribeCLI::register();
+			Reset::register_cli();
 		}
 	}
 

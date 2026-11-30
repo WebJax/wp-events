@@ -1295,3 +1295,46 @@ msgstr ""
 #: assets/blocks.js:648
 msgid "Before amount (DKK 100)"
 msgstr ""
+
+#: src/Reset.php:127
+msgid "You do not have permission to reset this plugin."
+msgstr ""
+
+#: src/Reset.php:171
+msgid "Reset cancelled. Type RESET in the confirmation field to continue."
+msgstr ""
+
+#. translators: 1: events deleted, 2: venues deleted, 3: organizers deleted, 4: terms deleted
+#: src/Reset.php:188
+msgid "Plugin reset complete. Deleted %1$d events, %2$d venues, %3$d organizers, and %4$d terms. Settings were restored to defaults."
+msgstr ""
+
+#: src/Reset.php:196
+msgid "Plugin reset complete. Settings were restored to defaults."
+msgstr ""
+
+#: src/Reset.php:213
+#: src/Reset.php:247
+msgid "Reset plugin"
+msgstr ""
+
+#: src/Reset.php:215
+msgid "Permanently delete all events, venues, organizers, categories, and tags, and restore plugin settings to defaults. Import tracking is cleared so Tribe events can be imported again."
+msgstr ""
+
+#: src/Reset.php:218
+msgid "WooCommerce products, orders, media files, and WordPress users are not deleted. This cannot be undone."
+msgstr ""
+
+#. translators: %s: confirmation token RESET
+#: src/Reset.php:228
+msgid "Type %s to confirm."
+msgstr ""
+
+#: src/Reset.php:267
+msgid "Type RESET in the confirmation field to continue."
+msgstr ""
+
+#: src/Reset.php:270
+msgid "This permanently deletes all plugin events, venues, organizers, and terms. Continue?"
+msgstr ""

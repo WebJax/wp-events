@@ -7,6 +7,8 @@
 
 namespace WPEvents\Admin;
 
+use WPEvents\Reset;
+
 /**
  * Registers and renders the Events settings screen.
  */
@@ -326,6 +328,7 @@ JS;
 				submit_button();
 				?>
 			</form>
+			<?php Reset::render_section(); ?>
 		</div>
 		<?php
 	}

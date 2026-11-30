@@ -143,11 +143,12 @@ src/
   Venue.php                            — Venue helper utilities
   Cleanup.php                          — Daily cron: trash finished events
   functions-templates.php              — Template helper functions (always loaded)
+  Reset.php                            — Factory reset of plugin data (admin + WP-CLI)
   Admin/
     Columns.php                        — Admin list columns for event CPT
     MetaBoxes.php                      — Admin meta boxes and save handlers
     Ajax.php                           — Admin AJAX (venue featured image)
-    Settings.php                       — Plugin settings page (cleanup + colors)
+    Settings.php                       — Plugin settings page (cleanup + colors + reset)
   Import/
     Tribe.php                          — Tribe Events importer (admin UI)
     TribeCLI.php                       — WP-CLI import commands
@@ -337,6 +338,7 @@ Renders upcoming events in a carousel. Attributes: `numberOfEvents` (int), confi
 - Settings submenu under Events (`WPEvents\Admin\Settings`): stored in the `wpevents_settings` option.
   - **Cleanup:** `auto_trash_enabled` (bool, default true) and `auto_trash_days` (int, default 30). Finished events are moved to Trash by the daily cron hook `wpevents_auto_trash_events` (`WPEvents\Cleanup`), measured from `event_end` (falls back to `event_start` when end is empty). Batch size 50 per run.
   - **Appearance:** `color_mode` (`theme` or `custom`, default `theme`), plus `color_primary` / `color_accent` hex tokens when custom. Custom mode injects `--wpevents-color-primary`, `--wpevents-color-accent`, and `--primary-color` for frontend CSS.
+  - **Reset plugin:** danger-zone form on the same screen (`WPEvents\Reset`). Requires `manage_options`, a nonce, and typing `RESET`. Deletes all `event`/`venue`/`organizer` posts (including trash), plugin taxonomies, RSVP rate-limit transients, and `organizer_post_id` user meta; restores `wpevents_settings` to defaults; clears Tribe `_wpevents_imported` markers. Keeps WooCommerce products/orders, media, and users. Also available as `wp wpevents reset [--yes]`.
 
 ## Import from Tribe Events (The Events Calendar)
 
