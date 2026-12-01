@@ -7,6 +7,8 @@
 
 namespace WPEvents;
 
+use WPEvents\Admin\Settings;
+
 /**
  * Registers event, organizer, and venue post types.
  */
@@ -28,8 +30,11 @@ class PostTypes {
 				'public'          => true,
 				'show_in_rest'    => true,
 				'supports'        => array( 'title', 'editor', 'excerpt', 'thumbnail' ),
-				'has_archive'     => true,
-				'rewrite'         => array( 'slug' => 'events' ),
+				'has_archive'     => Settings::archive_slug(),
+				'rewrite'         => array(
+					'slug'       => Settings::single_slug(),
+					'with_front' => true,
+				),
 				'menu_icon'       => 'dashicons-calendar-alt',
 				'taxonomies'      => array( 'event_category', 'event_tag' ),
 				'capability_type' => 'event',

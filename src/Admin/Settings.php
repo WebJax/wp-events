@@ -29,6 +29,20 @@ class Settings {
 	const PAGE_SLUG = 'wpevents-settings';
 
 	/**
+	 * Option flag set when permalink slugs need a rewrite flush.
+	 *
+	 * @var string
+	 */
+	const FLUSH_OPTION = 'wpevents_flush_rewrites';
+
+	/**
+	 * Sample post name shown in the single-event URL preview.
+	 *
+	 * @var string
+	 */
+	const SINGLE_PREVIEW_SAMPLE = 'single-post-name';
+
+	/**
 	 * Whether custom color CSS was already output.
 	 *
 	 * @var bool
@@ -46,6 +60,8 @@ class Settings {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'print_color_tokens' ), 30 );
 		add_action( 'wp_head', array( __CLASS__, 'print_color_tokens_fallback' ), 5 );
+		add_action( 'update_option_' . self::OPTION_KEY, array( __CLASS__, 'queue_rewrite_flush' ), 10, 2 );
+		add_action( 'add_option_' . self::OPTION_KEY, array( __CLASS__, 'queue_rewrite_flush_on_add' ), 10, 2 );
 	}
 
 	/**
@@ -60,6 +76,8 @@ class Settings {
 			'color_mode'          => 'theme',
 			'color_primary'       => '#007cba',
 			'color_accent'        => '#005a87',
+			'archive_slug'        => 'events',
+			'single_slug'         => 'events',
 		);
 	}
 
@@ -92,6 +110,75 @@ class Settings {
 		}
 
 		return $default;
+	}
+
+	/**
+	 * Archive slug used in the event overview URL.
+	 *
+	 * @return string
+	 */
+	public static function archive_slug() {
+		return self::sanitize_slug( (string) self::get_setting( 'archive_slug', 'events' ), 'events' );
+	}
+
+	/**
+	 * Slug used in front of a single event name.
+	 *
+	 * @return string
+	 */
+	public static function single_slug() {
+		return self::sanitize_slug( (string) self::get_setting( 'single_slug', 'events' ), 'events' );
+	}
+
+	/**
+	 * Flush rewrite rules once after a slug change.
+	 *
+	 * Call only after post types have been registered with the saved slugs.
+	 *
+	 * @return void
+	 */
+	public static function maybe_flush_rewrites() {
+		if ( '1' !== get_option( self::FLUSH_OPTION ) ) {
+			return;
+		}
+
+		flush_rewrite_rules();
+		update_option( self::FLUSH_OPTION, '0', true );
+	}
+
+	/**
+	 * Queue a rewrite flush when permalink slugs change.
+	 *
+	 * @param mixed $old_value Previous settings.
+	 * @param mixed $value     Saved settings.
+	 * @return void
+	 */
+	public static function queue_rewrite_flush( $old_value, $value ) {
+		$old_archive = self::slug_from_settings( $old_value, 'archive_slug' );
+		$old_single  = self::slug_from_settings( $old_value, 'single_slug' );
+		$new_archive = self::slug_from_settings( $value, 'archive_slug' );
+		$new_single  = self::slug_from_settings( $value, 'single_slug' );
+
+		if ( $old_archive === $new_archive && $old_single === $new_single ) {
+			return;
+		}
+
+		update_option( self::FLUSH_OPTION, '1', true );
+	}
+
+	/**
+	 * Queue a rewrite flush when settings are stored for the first time.
+	 *
+	 * @param string $option Option name.
+	 * @param mixed  $value  Saved settings.
+	 * @return void
+	 */
+	public static function queue_rewrite_flush_on_add( $option, $value ) {
+		if ( self::OPTION_KEY !== $option ) {
+			return;
+		}
+
+		self::queue_rewrite_flush( array(), $value );
 	}
 
 	/**
@@ -179,6 +266,29 @@ class Settings {
 			self::PAGE_SLUG,
 			'wpevents_appearance'
 		);
+
+		add_settings_section(
+			'wpevents_permalinks',
+			__( 'Links', 'wp-events' ),
+			array( __CLASS__, 'render_permalinks_section' ),
+			self::PAGE_SLUG
+		);
+
+		add_settings_field(
+			'archive_slug',
+			__( 'Kort link titel', 'wp-events' ),
+			array( __CLASS__, 'render_archive_slug_field' ),
+			self::PAGE_SLUG,
+			'wpevents_permalinks'
+		);
+
+		add_settings_field(
+			'single_slug',
+			__( 'Link til enkelt begivenhed', 'wp-events' ),
+			array( __CLASS__, 'render_single_slug_field' ),
+			self::PAGE_SLUG,
+			'wpevents_permalinks'
+		);
 	}
 
 	/**
@@ -215,6 +325,15 @@ class Settings {
 		$accent = isset( $input['color_accent'] ) ? sanitize_hex_color( $input['color_accent'] ) : '';
 		$output['color_accent'] = $accent ? $accent : $defaults['color_accent'];
 
+		$output['archive_slug'] = self::sanitize_slug(
+			isset( $input['archive_slug'] ) ? $input['archive_slug'] : '',
+			$defaults['archive_slug']
+		);
+		$output['single_slug'] = self::sanitize_slug(
+			isset( $input['single_slug'] ) ? $input['single_slug'] : '',
+			$defaults['single_slug']
+		);
+
 		return $output;
 	}
 
@@ -232,6 +351,21 @@ class Settings {
 		wp_enqueue_style( 'wp-color-picker' );
 		wp_enqueue_script( 'wp-color-picker' );
 
+		wp_add_inline_script(
+			'wp-color-picker',
+			'var wpeventsPermalinkPreview = ' . wp_json_encode(
+				array(
+					'home'            => untrailingslashit( home_url() ),
+					'front'           => self::permalink_front(),
+					'trailingSlash'   => self::uses_trailing_slashes(),
+					'archiveFallback' => self::defaults()['archive_slug'],
+					'singleFallback'  => self::defaults()['single_slug'],
+					'singleSample'    => self::SINGLE_PREVIEW_SAMPLE,
+				)
+			) . ';',
+			'before'
+		);
+
 		$script = <<<'JS'
 (function ($) {
 	function toggleColorFields() {
@@ -239,10 +373,68 @@ class Settings {
 		$('.wpevents-color-field-row').closest('tr').toggle(isCustom);
 	}
 
+	function sanitizeSlug(value) {
+		return String(value || '')
+			.toLowerCase()
+			.trim()
+			.replace(/æ/g, 'ae')
+			.replace(/ø/g, 'o')
+			.replace(/å/g, 'a')
+			.replace(/\s+/g, '-')
+			.replace(/[^a-z0-9-]/g, '')
+			.replace(/-+/g, '-')
+			.replace(/^-+|-+$/g, '');
+	}
+
+	function previewUrl(slug, sample) {
+		var config = window.wpeventsPermalinkPreview || {};
+		var clean = sanitizeSlug(slug);
+
+		if (!clean) {
+			clean = sample ? config.singleFallback : config.archiveFallback;
+		}
+
+		var path = String(config.front || '') + clean;
+		if (sample) {
+			path += '/' + sample;
+		}
+
+		var url = String(config.home || '').replace(/\/+$/, '') + '/' + path.replace(/^\/+/, '');
+		url = url.replace(/\/+$/, '');
+
+		if (config.trailingSlash) {
+			url += '/';
+		}
+
+		return url;
+	}
+
+	function bindPermalinkPreview(inputId, previewId, sample) {
+		var input = document.getElementById(inputId);
+		var preview = document.getElementById(previewId);
+
+		if (!input || !preview) {
+			return;
+		}
+
+		var update = function () {
+			preview.textContent = previewUrl(input.value, sample || '');
+		};
+
+		input.addEventListener('input', update);
+		update();
+	}
+
 	$(function () {
 		$('.wpevents-color-field').wpColorPicker();
 		$('input[name="wpevents_settings[color_mode]"]').on('change', toggleColorFields);
 		toggleColorFields();
+		bindPermalinkPreview('wpevents_archive_slug', 'wpevents-archive-preview', '');
+		bindPermalinkPreview(
+			'wpevents_single_slug',
+			'wpevents-single-preview',
+			(window.wpeventsPermalinkPreview || {}).singleSample || 'single-post-name'
+		);
 	});
 })(jQuery);
 JS;
@@ -349,6 +541,15 @@ JS;
 	 */
 	public static function render_appearance_section() {
 		echo '<p>' . esc_html__( 'Choose whether event UI colors follow the theme or use plugin tokens.', 'wp-events' ) . '</p>';
+	}
+
+	/**
+	 * Permalink section description.
+	 *
+	 * @return void
+	 */
+	public static function render_permalinks_section() {
+		echo '<p>' . esc_html__( 'Vælg adressen til oversigtssiden og til den enkelte begivenhed. De nye links gælder, når du gemmer.', 'wp-events' ) . '</p>';
 	}
 
 	/**
@@ -469,5 +670,148 @@ JS;
 			/>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Render the archive slug field and its URL preview.
+	 *
+	 * @return void
+	 */
+	public static function render_archive_slug_field() {
+		$slug = self::archive_slug();
+		?>
+		<input
+			type="text"
+			id="wpevents_archive_slug"
+			name="<?php echo esc_attr( self::OPTION_KEY ); ?>[archive_slug]"
+			value="<?php echo esc_attr( $slug ); ?>"
+			class="regular-text"
+			placeholder="arrangementerne"
+			spellcheck="false"
+			autocapitalize="off"
+			autocomplete="off"
+		/>
+		<p class="description">
+			<code id="wpevents-archive-preview" aria-live="polite"><?php echo esc_html( self::preview_url( $slug ) ); ?></code>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the single event slug field and its URL preview.
+	 *
+	 * @return void
+	 */
+	public static function render_single_slug_field() {
+		$slug = self::single_slug();
+		?>
+		<input
+			type="text"
+			id="wpevents_single_slug"
+			name="<?php echo esc_attr( self::OPTION_KEY ); ?>[single_slug]"
+			value="<?php echo esc_attr( $slug ); ?>"
+			class="regular-text"
+			placeholder="arrangement"
+			spellcheck="false"
+			autocapitalize="off"
+			autocomplete="off"
+		/>
+		<p class="description">
+			<code id="wpevents-single-preview" aria-live="polite"><?php echo esc_html( self::preview_url( $slug, self::SINGLE_PREVIEW_SAMPLE ) ); ?></code>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Normalize a public URL slug.
+	 *
+	 * @param mixed  $value    Raw slug.
+	 * @param string $fallback Slug used when the value is empty.
+	 * @return string
+	 */
+	private static function sanitize_slug( $value, $fallback ) {
+		$slug = sanitize_title( (string) $value );
+
+		if ( '' === $slug ) {
+			return $fallback;
+		}
+
+		return $slug;
+	}
+
+	/**
+	 * Read one slug from a settings payload.
+	 *
+	 * @param mixed  $settings Settings array.
+	 * @param string $key      archive_slug or single_slug.
+	 * @return string
+	 */
+	private static function slug_from_settings( $settings, $key ) {
+		$fallback = self::defaults()[ $key ];
+
+		if ( ! is_array( $settings ) || ! isset( $settings[ $key ] ) ) {
+			return $fallback;
+		}
+
+		return self::sanitize_slug( $settings[ $key ], $fallback );
+	}
+
+	/**
+	 * Permalink front path, such as "blog/", without a leading slash.
+	 *
+	 * @return string
+	 */
+	private static function permalink_front() {
+		global $wp_rewrite;
+
+		if ( ! isset( $wp_rewrite ) || ! $wp_rewrite instanceof \WP_Rewrite ) {
+			return '';
+		}
+
+		return ltrim( (string) $wp_rewrite->front, '/' );
+	}
+
+	/**
+	 * Whether the site permalink structure uses a trailing slash.
+	 *
+	 * @return bool
+	 */
+	private static function uses_trailing_slashes() {
+		global $wp_rewrite;
+
+		if ( ! isset( $wp_rewrite ) || ! $wp_rewrite instanceof \WP_Rewrite ) {
+			return true;
+		}
+
+		return (bool) $wp_rewrite->use_trailing_slashes;
+	}
+
+	/**
+	 * Build the preview URL for a slug.
+	 *
+	 * @param string $slug   Public slug.
+	 * @param string $sample Optional path segment after the slug.
+	 * @return string
+	 */
+	private static function preview_url( $slug, $sample = '' ) {
+		$slug = self::sanitize_slug( $slug, '' );
+
+		if ( '' === $slug ) {
+			$slug = '' === $sample ? self::defaults()['archive_slug'] : self::defaults()['single_slug'];
+		}
+
+		$path = self::permalink_front() . $slug . '/';
+
+		if ( '' !== $sample ) {
+			$path .= trim( $sample, '/' ) . '/';
+		}
+
+		$url = home_url( $path );
+
+		if ( ! self::uses_trailing_slashes() ) {
+			return untrailingslashit( $url );
+		}
+
+		return user_trailingslashit( $url );
 	}
 }

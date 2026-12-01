@@ -25,6 +25,7 @@ class Plugin {
 	public static function init() {
 		add_action( 'plugins_loaded', array( __CLASS__, 'load_textdomain' ) );
 		add_action( 'init', array( __CLASS__, 'register_post_types' ) );
+		add_action( 'init', array( Settings::class, 'maybe_flush_rewrites' ), 99 );
 		add_action( 'init', array( __CLASS__, 'register_shortcodes' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_admin_columns' ) );
 		add_action( 'save_post_event', array( __CLASS__, 'maybe_generate_recurrences' ), 10, 3 );
