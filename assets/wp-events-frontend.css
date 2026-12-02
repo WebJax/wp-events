@@ -824,9 +824,13 @@ i.icon-location:before {
 
 .event-venue-details h3 {
     margin-top: 0;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0rem;
     color: #333;
     font-size: 1.5rem;
+}
+
+.event-venue-details .venue-directions {
+	margin-top: 1rem;
 }
 
 .venue-info h4 {
