@@ -15,50 +15,50 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header(); ?>
 
 <div class="wp-events-single-page">
-    <div class="ddk-container">
-        <?php while ( have_posts() ) : the_post(); 
-            $event_id = get_the_ID();
-            $start_date = get_post_meta( $event_id, 'event_start', true );
-            $end_date = get_post_meta( $event_id, 'event_end', true );
-            $venue_id = get_post_meta( $event_id, 'event_venue', true );
-            $organizer_ids = get_post_meta( $event_id, 'event_organizer', true );
-            
-            // Format dates
-            $formatted_start = '';
-            $formatted_end = '';
-            if ( $start_date ) {
-                $start_timestamp = strtotime( $start_date );
-                if ( $start_timestamp ) {
-                    $formatted_start = wp_date( 'j. F Y \k\l. H:i', $start_timestamp );
-                    
-                    if ( $end_date ) {
-                        $end_timestamp = strtotime( $end_date );
-                        if ( $end_timestamp ) {
-                            // Check if start and end are on the same date
-                            $start_date_only = wp_date( 'Y-m-d', $start_timestamp );
-                            $end_date_only = wp_date( 'Y-m-d', $end_timestamp );
-                            
-                            if ( $start_date_only === $end_date_only ) {
-                                // Same day - only show end time
-                                $formatted_end = wp_date( 'H:i', $end_timestamp );
-                            } else {
-                                // Different days - show full end date and time
-                                $formatted_end = wp_date( 'j. F Y \k\l. H:i', $end_timestamp );
-                            }
+    <?php while ( have_posts() ) : the_post(); 
+        $event_id = get_the_ID();
+        $start_date = get_post_meta( $event_id, 'event_start', true );
+        $end_date = get_post_meta( $event_id, 'event_end', true );
+        $venue_id = get_post_meta( $event_id, 'event_venue', true );
+        $organizer_ids = get_post_meta( $event_id, 'event_organizer', true );
+        
+        // Format dates
+        $formatted_start = '';
+        $formatted_end = '';
+        if ( $start_date ) {
+            $start_timestamp = strtotime( $start_date );
+            if ( $start_timestamp ) {
+                $formatted_start = wp_date( 'j. F Y \k\l. H:i', $start_timestamp );
+                
+                if ( $end_date ) {
+                    $end_timestamp = strtotime( $end_date );
+                    if ( $end_timestamp ) {
+                        // Check if start and end are on the same date
+                        $start_date_only = wp_date( 'Y-m-d', $start_timestamp );
+                        $end_date_only = wp_date( 'Y-m-d', $end_timestamp );
+                        
+                        if ( $start_date_only === $end_date_only ) {
+                            // Same day - only show end time
+                            $formatted_end = wp_date( 'H:i', $end_timestamp );
+                        } else {
+                            // Different days - show full end date and time
+                            $formatted_end = wp_date( 'j. F Y \k\l. H:i', $end_timestamp );
                         }
                     }
                 }
             }
-            
-            // Get event categories and tags
-            $categories = get_the_terms( $event_id, 'event_category' );
-            $tags = get_the_terms( $event_id, 'event_tag' );
-        ?>
-			<?php if ( has_post_thumbnail() ) : ?>
-			<div class="event-featured-image">
-				<?php the_post_thumbnail( 'large' ); ?>
-			</div>
-			<?php endif; ?>
+        }
+        
+        // Get event categories and tags
+        $categories = get_the_terms( $event_id, 'event_category' );
+        $tags = get_the_terms( $event_id, 'event_tag' );
+    ?>
+    <?php if ( has_post_thumbnail() ) : ?>
+    <div class="event-featured-image">
+        <?php the_post_thumbnail( 'large' ); ?>
+    </div>
+    <?php endif; ?>
+        <div class="ddk-container">
 			<article class="single-event">
                 <header class="event-header">
 
@@ -223,8 +223,8 @@ get_header(); ?>
                     </div>
                 </footer>
             </article>
-        <?php endwhile; ?>
-    </div>
+        </div>
+    <?php endwhile; ?>
 </div>
 
 <?php get_footer(); ?>
