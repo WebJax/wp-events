@@ -512,9 +512,9 @@ msgstr "Telefon:"
 msgid "Email:"
 msgstr "E-mail:"
 
-#: src/Blocks.php:549
+#: src/Blocks.php:549 templates/single-event.php:125 templates/single-venue.php:129
 msgid "Get directions"
-msgstr "Få rutevejledning"
+msgstr "Find vej"
 
 #: src/Blocks.php:566
 msgid "Organizer block can only be used in event posts."
