@@ -1338,3 +1338,76 @@ msgstr ""
 #: src/Reset.php:270
 msgid "This permanently deletes all plugin events, venues, organizers, and terms. Continue?"
 msgstr ""
+
+#: src/Admin/Settings.php:312
+msgid "Become a member link"
+msgstr ""
+
+#: src/Admin/Settings.php:772
+msgid "Page for the Become a member button. Guests see it next to login. Logged-in visitors who are not members see it instead of login."
+msgstr ""
+
+#: src/WooCommerce.php:408
+msgid "Optional price for visitors with an active membership, per ticket type. Leave empty to charge the catalog price. 0 is free for members. Save newly selected products before setting their member price."
+msgstr ""
+
+#: src/WooCommerce.php:641
+msgid "Member price:"
+msgstr ""
+
+#: src/WooCommerce.php:665
+msgid "Log in to get the member price"
+msgstr ""
+
+#: src/WooCommerce.php:671
+msgid "Become a member"
+msgstr ""
+
+#: src/WooCommerce.php:675
+msgid "An active membership is required for the member price."
+msgstr ""
+
+#: src/WooCommerce.php:726
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: src/WooCommerce.php:746
+#: src/WooCommerce.php:767
+msgid "Log in"
+msgstr ""
+
+#: src/WooCommerce.php:748
+msgid "Close"
+msgstr ""
+
+#: src/WooCommerce.php:753
+msgid "Username or email"
+msgstr ""
+
+#: src/WooCommerce.php:757
+msgid "Password"
+msgstr ""
+
+#: src/WooCommerce.php:763
+msgid "Remember me"
+msgstr ""
+
+#: src/WooCommerce.php:771
+msgid "Forgot your password?"
+msgstr ""
+
+#: src/WooCommerce.php:788
+msgid "The login form has expired. Reload the page and try again."
+msgstr ""
+
+#: src/WooCommerce.php:803
+msgid "Too many login attempts. Please wait a few minutes and try again."
+msgstr ""
+
+#: src/WooCommerce.php:818
+msgid "Enter both your username and password."
+msgstr ""
+
+#: src/WooCommerce.php:844
+msgid "The username or password is not correct."
+msgstr ""

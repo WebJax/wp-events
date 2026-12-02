@@ -78,6 +78,7 @@ class Settings {
 			'color_accent'        => '#005a87',
 			'archive_slug'        => 'events',
 			'single_slug'         => 'events',
+			'membership_url'      => '',
 		);
 	}
 
@@ -128,6 +129,22 @@ class Settings {
 	 */
 	public static function single_slug() {
 		return self::sanitize_slug( (string) self::get_setting( 'single_slug', 'events' ), 'events' );
+	}
+
+	/**
+	 * Page where a visitor can become a member.
+	 *
+	 * Empty until an editor saves a link under Events → Settings.
+	 *
+	 * @return string
+	 */
+	public static function membership_url() {
+		$url = self::get_setting( 'membership_url', '' );
+		if ( ! is_string( $url ) || '' === $url ) {
+			return '';
+		}
+
+		return esc_url_raw( $url );
 	}
 
 	/**
@@ -289,6 +306,14 @@ class Settings {
 			self::PAGE_SLUG,
 			'wpevents_permalinks'
 		);
+
+		add_settings_field(
+			'membership_url',
+			__( 'Become a member link', 'wp-events' ),
+			array( __CLASS__, 'render_membership_url_field' ),
+			self::PAGE_SLUG,
+			'wpevents_permalinks'
+		);
 	}
 
 	/**
@@ -333,6 +358,9 @@ class Settings {
 			isset( $input['single_slug'] ) ? $input['single_slug'] : '',
 			$defaults['single_slug']
 		);
+
+		$membership_url           = isset( $input['membership_url'] ) ? esc_url_raw( trim( (string) $input['membership_url'] ) ) : '';
+		$output['membership_url'] = $membership_url;
 
 		return $output;
 	}
@@ -718,6 +746,30 @@ JS;
 		/>
 		<p class="description">
 			<code id="wpevents-single-preview" aria-live="polite"><?php echo esc_html( self::preview_url( $slug, self::SINGLE_PREVIEW_SAMPLE ) ); ?></code>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Render the membership page URL field.
+	 *
+	 * @return void
+	 */
+	public static function render_membership_url_field() {
+		$url = self::membership_url();
+		?>
+		<input
+			type="url"
+			id="wpevents_membership_url"
+			name="<?php echo esc_attr( self::OPTION_KEY ); ?>[membership_url]"
+			value="<?php echo esc_attr( $url ); ?>"
+			class="regular-text"
+			placeholder="https://"
+			inputmode="url"
+			autocomplete="off"
+		/>
+		<p class="description">
+			<?php esc_html_e( 'Page for the Become a member button. Guests see it next to login. Logged-in visitors who are not members see it instead of login.', 'wp-events' ); ?>
 		</p>
 		<?php
 	}
