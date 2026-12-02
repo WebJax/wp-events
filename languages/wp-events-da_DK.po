@@ -293,9 +293,9 @@ msgstr "Telefon:"
 msgid "Email:"
 msgstr "E-mail:"
 
-#: includes/class-wpevents-blocks-clean.php:638
+#: src/Blocks.php:549 templates/single-event.php:125 templates/single-venue.php:129
 msgid "Get directions"
-msgstr "Få rutevejledning"
+msgstr "Find vej"
 
 #: includes/class-wpevents-blocks-clean.php:655
 msgid "Organizer block can only be used in event posts."
