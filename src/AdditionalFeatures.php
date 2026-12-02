@@ -678,26 +678,23 @@ class AdditionalFeatures {
 			return $title;
 		}
 
+		if ( ! in_the_loop() ) {
+			return $title;
+		}
+
 		if ( ! is_singular( 'event' ) && ! is_post_type_archive( 'event' ) && ! is_tax( array( 'event_category', 'event_tag' ) ) ) {
 			return $title;
 		}
 
-		$status = get_post_meta( $post_id, 'event_status', true );
-
-		if ( ! $status || 'scheduled' === $status ) {
+		// The single template prints the badge beside the title.
+		if ( is_singular( 'event' ) && in_the_loop() && (int) get_the_ID() === (int) $post_id ) {
 			return $title;
 		}
 
-		$badges = array(
-			'cancelled'   => '<span class="event-badge event-cancelled">' . __( 'CANCELLED', 'wp-events' ) . '</span>',
-			'postponed'   => '<span class="event-badge event-postponed">' . __( 'POSTPONED', 'wp-events' ) . '</span>',
-			'rescheduled' => '<span class="event-badge event-rescheduled">' . __( 'RESCHEDULED', 'wp-events' ) . '</span>',
-			'sold_out'    => '<span class="event-badge event-sold-out">' . __( 'SOLD OUT', 'wp-events' ) . '</span>',
-			'completed'   => '<span class="event-badge event-completed">' . __( 'COMPLETED', 'wp-events' ) . '</span>',
-		);
+		$badge = wpevents_get_status_badge( $post_id );
 
-		if ( isset( $badges[ $status ] ) ) {
-			$title .= ' ' . $badges[ $status ];
+		if ( $badge ) {
+			$title .= ' ' . $badge;
 		}
 
 		return $title;
