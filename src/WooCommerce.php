@@ -533,7 +533,7 @@ class WooCommerce {
 			$remaining = max( 0, (int) $capacity - $sold );
 		}
 
-		$button_html  = '<div class="wp-events-ticket-section" style="margin: 30px 0; padding: 20px; background: #f7f7f7; border-radius: 5px;">';
+		$button_html  = '<div class="wp-events-ticket-section">';
 		$button_html .= '<h3>' . esc_html__( 'Get Tickets', 'wp-events' ) . '</h3>';
 
 		if ( null !== $remaining ) {
@@ -553,7 +553,7 @@ class WooCommerce {
 			}
 		}
 
-		$button_html .= '<ul class="wp-events-ticket-types" style="list-style: none; padding: 0; margin: 0;">';
+		$button_html .= '<ul class="wp-events-ticket-types">';
 
 		$has_purchasable = false;
 		foreach ( $product_ids as $product_id ) {
@@ -563,7 +563,7 @@ class WooCommerce {
 			}
 
 			$is_purchasable = $product->is_purchasable() && $product->is_in_stock();
-			$button_html   .= '<li class="wp-events-ticket-type" style="margin: 0 0 16px; padding: 12px 0; border-top: 1px solid #e2e2e2;">';
+			$button_html   .= '<li class="wp-events-ticket-type">';
 			$button_html   .= '<strong>' . esc_html( $product->get_name() ) . '</strong>';
 			$button_html   .= self::render_ticket_price_html( $event_id, $product );
 
@@ -579,7 +579,7 @@ class WooCommerce {
 					wc_get_cart_url()
 				);
 
-				$button_html .= '<a href="' . esc_url( $add_to_cart_url ) . '" class="button wp-events-buy-ticket" style="display: inline-block; padding: 12px 24px; background: #0073aa; color: white; text-decoration: none; border-radius: 3px; font-weight: bold;">';
+				$button_html .= '<a href="' . esc_url( $add_to_cart_url ) . '" class="button wp-events-buy-ticket">';
 				$button_html .= esc_html__( 'Buy Ticket', 'wp-events' );
 				$button_html .= '</a>';
 			}
@@ -615,7 +615,7 @@ class WooCommerce {
 			$member_html = function_exists( 'wc_price' ) ? wc_price( $member_price ) : esc_html( (string) $member_price );
 		}
 
-		$html = '<p style="margin: 6px 0;"><strong>' . esc_html__( 'Price:', 'wp-events' ) . '</strong> ';
+		$html = '<p class="wp-events-ticket-price"><strong>' . esc_html__( 'Price:', 'wp-events' ) . '</strong> ';
 		if ( $qualified && $member_html ) {
 			$html .= '<del>' . $catalog_html . '</del> ' . $member_html;
 		} else {
@@ -628,7 +628,7 @@ class WooCommerce {
 		}
 
 		$login_url = wp_login_url( get_permalink( $event_id ) );
-		$html     .= '<p class="wp-events-member-price" style="margin: 6px 0;">';
+		$html     .= '<p class="wp-events-member-price">';
 		$html     .= '<strong>' . esc_html__( 'Member price:', 'wp-events' ) . '</strong> ' . $member_html;
 		$html     .= ' <a href="' . esc_url( $login_url ) . '">' . esc_html__( 'Log in to get the member price', 'wp-events' ) . '</a>';
 		$html     .= '</p>';

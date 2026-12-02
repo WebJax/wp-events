@@ -1661,4 +1661,72 @@
       background: #28a745;
       color: #fff;
   }
+
+  .wp-events-ticket-section {
+      margin: 30px 0;
+      padding: 20px;
+      background: var(--contrast-bg-color, var(--wp--preset--color--contrast-bg-color, #f7f7f7));
+      color: var(--primary-txt-color, var(--wp--preset--color--primary-txt-color, inherit));
+      border-radius: 5px;
+  }
+
+  .wp-events-ticket-section a {
+      line-height: 1.4;
+  }
+
+  .wp-events-ticket-types {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+  }
+
+  .wp-events-ticket-type {
+      margin: 0 0 16px;
+      padding: 12px 0;
+      border-top: 1px solid #e2e2e2;
+      border-top-color: color-mix(in srgb, currentColor 16%, transparent);
+  }
+
+  .wp-events-ticket-section .wp-events-ticket-price,
+  .wp-events-ticket-section .wp-events-member-price {
+      margin: 6px 0;
+  }
+
+  .wp-events-ticket-section .wp-events-buy-ticket,
+  .wp-events-add-to-calendar {
+      display: inline-block;
+      background: var(--wpevents-color-primary, var(--primary-color, var(--wp--preset--color--primary, #007cba)));
+      color: var(--secondary-txt-color, var(--primary-bg-color, #fff));
+      border: 1px solid var(--wpevents-color-primary, var(--primary-color, var(--wp--preset--color--primary, #007cba)));
+      border-radius: 3px;
+      line-height: 1.2;
+      text-decoration: none;
+  }
+
+  .wp-events-ticket-section .wp-events-buy-ticket {
+      padding: 12px 24px;
+      font-weight: bold;
+  }
+
+  .wp-events-ticket-section .wp-events-buy-ticket:hover,
+  .wp-events-ticket-section .wp-events-buy-ticket:focus-visible,
+  .wp-events-add-to-calendar:hover,
+  .wp-events-add-to-calendar:focus-visible {
+      background: var(--wpevents-color-accent, var(--primary-bg-color, #fff));
+      color: var(--wpevents-color-on-accent, var(--primary-color, #007cba));
+      border-color: var(--wpevents-color-primary, var(--primary-color, var(--wp--preset--color--primary, #007cba)));
+  }
+
+  .wp-events-ical-button {
+      margin: 20px 0;
+  }
+
+  .wp-events-add-to-calendar {
+      padding: 10px 20px;
+  }
+
+  .wp-events-add-to-calendar .icon-calendar {
+      margin-right: 0.35em;
+      vertical-align: middle;
+  }
   

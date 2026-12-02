@@ -451,7 +451,7 @@ JS;
 		$settings = self::get();
 
 		return sprintf(
-			':root{--wpevents-color-primary:%1$s;--wpevents-color-accent:%2$s;--primary-color:%1$s;}',
+			':root{--wpevents-color-primary:%1$s;--wpevents-color-accent:%2$s;--wpevents-color-on-accent:#fff;--primary-color:%1$s;}',
 			esc_attr( $settings['color_primary'] ),
 			esc_attr( $settings['color_accent'] )
 		);

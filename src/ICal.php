@@ -225,9 +225,9 @@ class ICal {
 			get_permalink( $event_id )
 		);
 
-		$button  = '<div class="wp-events-ical-button" style="margin: 20px 0;">';
-		$button .= '<a href="' . esc_url( $ical_url ) . '" class="button wp-events-add-to-calendar" style="display: inline-block; padding: 10px 20px; background: #0073aa; color: white; text-decoration: none; border-radius: 3px;">';
-		$button .= '<span class="dashicons dashicons-calendar-alt" style="vertical-align: middle; margin-right: 5px;"></span>';
+		$button  = '<div class="wp-events-ical-button">';
+		$button .= '<a href="' . esc_url( $ical_url ) . '" class="button wp-events-add-to-calendar">';
+		$button .= '<span class="icon-calendar" aria-hidden="true"></span>';
 		$button .= esc_html__( 'Add to Calendar', 'wp-events' );
 		$button .= '</a>';
 		$button .= '</div>';
