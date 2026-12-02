@@ -87,6 +87,7 @@ get_header(); ?>
                                 $country = get_post_meta( $venue_id, 'venue_country', true );
                                 $phone = get_post_meta( $venue_id, 'venue_phone', true );
                                 $email = get_post_meta( $venue_id, 'venue_email', true );
+                                $directions_url = \WPEvents\Venue::get_directions_url( $venue_id );
                                 ?>
                                 <div class="event-venue-details">
                                     <h5><?php esc_html_e( 'Venue Information', 'wp-events' ); ?></h5>
@@ -116,6 +117,14 @@ get_header(); ?>
                                                     <div><strong><?php esc_html_e( 'Email:', 'wp-events' ); ?></strong> <a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a></div>
                                                 <?php endif; ?>
                                             </div>
+                                        <?php endif; ?>
+
+                                        <?php if ( $directions_url ) : ?>
+                                            <p class="venue-directions">
+                                                <a href="<?php echo esc_url( $directions_url ); ?>" target="_blank" rel="noopener noreferrer">
+                                                    <?php esc_html_e( 'Get directions', 'wp-events' ); ?>
+                                                </a>
+                                            </p>
                                         <?php endif; ?>
                                     </div>
                                 </div>
