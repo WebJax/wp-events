@@ -314,7 +314,8 @@ class AdditionalFeatures {
 
 		if ( $max_attendees > 0 ) {
 			$remaining = $max_attendees - $current_count;
-			$form     .= '<p>' . sprintf( esc_html__( '%d spots remaining', 'wp-events' ), $remaining ) . '</p>';
+			// translators: %d is the number of spots remaining.
+			$form     .= '<p>' . sprintf( esc_html__( '%d spots remaining', 'wp-events' ), $remaining ) . '</p>'; 
 		}
 
 		$form .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';

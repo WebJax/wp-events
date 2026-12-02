@@ -2,21 +2,21 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Events 0.9.0\n"
+"Project-Id-Version: WP Events 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-events\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-07-31T01:55:44+00:00\n"
+"POT-Creation-Date: 2026-12-02T00:52:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-events\n"
 
 #. Plugin Name of the plugin
 #: wp-events.php
-#: src/PostTypes.php:26
+#: src/PostTypes.php:28
 msgid "WP Events"
 msgstr ""
 
@@ -30,242 +30,310 @@ msgstr ""
 msgid "WebJax"
 msgstr ""
 
-#: src/AdditionalFeatures.php:51
+#: src/AdditionalFeatures.php:53
 msgid "Event Status"
 msgstr ""
 
-#: src/AdditionalFeatures.php:71
-#: src/AdditionalFeatures.php:511
+#: src/AdditionalFeatures.php:73
+#: src/AdditionalFeatures.php:729
 msgid "Scheduled"
 msgstr ""
 
-#: src/AdditionalFeatures.php:72
-#: src/AdditionalFeatures.php:512
+#: src/AdditionalFeatures.php:74
+#: src/AdditionalFeatures.php:730
 msgid "Cancelled"
 msgstr ""
 
-#: src/AdditionalFeatures.php:73
-#: src/AdditionalFeatures.php:513
+#: src/AdditionalFeatures.php:75
+#: src/AdditionalFeatures.php:731
 msgid "Postponed"
 msgstr ""
 
-#: src/AdditionalFeatures.php:74
-#: src/AdditionalFeatures.php:514
+#: src/AdditionalFeatures.php:76
+#: src/AdditionalFeatures.php:732
 msgid "Rescheduled"
 msgstr ""
 
-#: src/AdditionalFeatures.php:75
-#: src/AdditionalFeatures.php:515
+#: src/AdditionalFeatures.php:77
+#: src/AdditionalFeatures.php:733
 msgid "Sold Out"
 msgstr ""
 
-#: src/AdditionalFeatures.php:76
-#: src/AdditionalFeatures.php:516
+#: src/AdditionalFeatures.php:78
+#: src/AdditionalFeatures.php:734
 msgid "Completed"
 msgstr ""
 
-#: src/AdditionalFeatures.php:90
+#: src/AdditionalFeatures.php:92
 msgid "This status will be displayed on the event page"
 msgstr ""
 
-#: src/AdditionalFeatures.php:133
+#: src/AdditionalFeatures.php:135
 msgid "Registration Settings"
 msgstr ""
 
-#: src/AdditionalFeatures.php:155
+#: src/AdditionalFeatures.php:157
 msgid "Enable Registration"
 msgstr ""
 
-#: src/AdditionalFeatures.php:159
+#: src/AdditionalFeatures.php:161
 msgid "Allow attendees to register for this event"
 msgstr ""
 
-#: src/AdditionalFeatures.php:164
+#: src/AdditionalFeatures.php:166
 msgid "Maximum Attendees"
 msgstr ""
 
-#: src/AdditionalFeatures.php:167
+#: src/AdditionalFeatures.php:169
 msgid "0 = unlimited"
 msgstr ""
 
-#: src/AdditionalFeatures.php:171
+#: src/AdditionalFeatures.php:173
 msgid "Registration Deadline"
 msgstr ""
 
-#: src/AdditionalFeatures.php:174
+#: src/AdditionalFeatures.php:176
 msgid "Last date/time to register"
 msgstr ""
 
-#: src/AdditionalFeatures.php:178
+#: src/AdditionalFeatures.php:180
 msgid "Require Approval"
 msgstr ""
 
-#: src/AdditionalFeatures.php:182
+#: src/AdditionalFeatures.php:184
 msgid "Registrations require admin approval"
 msgstr ""
 
-#: src/AdditionalFeatures.php:192
+#: src/AdditionalFeatures.php:194
 msgid "Current Registrations"
 msgstr ""
 
-#: src/AdditionalFeatures.php:195
+#: src/AdditionalFeatures.php:197
+#: src/Admin/MetaBoxes.php:242
 msgid "Name"
 msgstr ""
 
-#: src/AdditionalFeatures.php:196
-#: src/Admin/MetaBoxes.php:355
-#: src/Admin/MetaBoxes.php:440
+#: src/AdditionalFeatures.php:198
+#: src/Admin/MetaBoxes.php:217
+#: src/Admin/MetaBoxes.php:405
+#: src/Admin/MetaBoxes.php:490
 msgid "Email"
 msgstr ""
 
-#: src/AdditionalFeatures.php:197
+#: src/AdditionalFeatures.php:199
 #: src/Admin/Columns.php:36
 #: src/OrganizerCapabilities.php:357
 msgid "Date"
 msgstr ""
 
-#: src/AdditionalFeatures.php:198
-#: src/AdditionalFeatures.php:494
+#: src/AdditionalFeatures.php:200
+#: src/AdditionalFeatures.php:712
 #: src/Import/Tribe.php:105
 #: src/OrganizerCapabilities.php:358
 msgid "Status"
 msgstr ""
 
-#: src/AdditionalFeatures.php:274
+#: src/AdditionalFeatures.php:201
+#: src/Import/Tribe.php:106
+#: src/OrganizerCapabilities.php:359
+msgid "Actions"
+msgstr ""
+
+#: src/AdditionalFeatures.php:215
+msgid "Approve"
+msgstr ""
+
+#: src/AdditionalFeatures.php:216
+msgid "Reject"
+msgstr ""
+
+#: src/AdditionalFeatures.php:218
+msgid "Delete this registration?"
+msgstr ""
+
+#: src/AdditionalFeatures.php:218
+msgid "Delete"
+msgstr ""
+
+#: src/AdditionalFeatures.php:287
 msgid "Registration is closed for this event."
 msgstr ""
 
-#: src/AdditionalFeatures.php:286
+#: src/AdditionalFeatures.php:298
 msgid "This event is full. Registration is closed."
 msgstr ""
 
-#: src/AdditionalFeatures.php:295
+#: src/AdditionalFeatures.php:307
 msgid "Thank you for registering! You will receive a confirmation email."
 msgstr ""
 
-#: src/AdditionalFeatures.php:301
+#: src/AdditionalFeatures.php:313
 msgid "Register for This Event"
 msgstr ""
 
-#: src/AdditionalFeatures.php:305
+#. translators: %d is the number of spots remaining.
+#: src/AdditionalFeatures.php:318
 #, php-format
 msgid "%d spots remaining"
 msgstr ""
 
-#: src/AdditionalFeatures.php:314
+#: src/AdditionalFeatures.php:327
 msgid "Your Name *"
 msgstr ""
 
-#: src/AdditionalFeatures.php:319
+#: src/AdditionalFeatures.php:332
 msgid "Your Email *"
 msgstr ""
 
-#: src/AdditionalFeatures.php:324
+#: src/AdditionalFeatures.php:337
 msgid "Phone Number"
 msgstr ""
 
-#: src/AdditionalFeatures.php:329
+#: src/AdditionalFeatures.php:342
 msgid "Notes/Comments"
 msgstr ""
 
-#: src/AdditionalFeatures.php:334
+#: src/AdditionalFeatures.php:347
 msgid "Register Now"
 msgstr ""
 
-#: src/AdditionalFeatures.php:349
+#: src/AdditionalFeatures.php:362
+#: src/AdditionalFeatures.php:525
 #: src/OrganizerCapabilities.php:453
 msgid "Security check failed"
 msgstr ""
 
-#: src/AdditionalFeatures.php:359
+#: src/AdditionalFeatures.php:372
 msgid "Required fields missing"
 msgstr ""
 
-#: src/AdditionalFeatures.php:365
+#: src/AdditionalFeatures.php:378
 msgid "Invalid event."
 msgstr ""
 
-#: src/AdditionalFeatures.php:371
+#: src/AdditionalFeatures.php:384
 msgid "Registration for this event is closed."
 msgstr ""
 
-#: src/AdditionalFeatures.php:379
+#: src/AdditionalFeatures.php:392
 msgid "Registration for this event has ended."
 msgstr ""
 
-#: src/AdditionalFeatures.php:388
+#: src/AdditionalFeatures.php:401
 msgid "Sorry, this event is now full"
 msgstr ""
 
-#: src/AdditionalFeatures.php:395
+#: src/AdditionalFeatures.php:408
 msgid "Please wait before registering again."
 msgstr ""
 
-#: src/AdditionalFeatures.php:401
+#: src/AdditionalFeatures.php:418
 msgid "This email is already registered for this event."
 msgstr ""
 
-#: src/AdditionalFeatures.php:422
-#, php-format
-msgid "Registration Confirmation: %s"
+#: src/AdditionalFeatures.php:533
+msgid "Invalid registration action."
 msgstr ""
 
-#: src/AdditionalFeatures.php:423
+#: src/AdditionalFeatures.php:537
+msgid "You do not have permission to manage this event."
+msgstr ""
+
+#: src/AdditionalFeatures.php:563
+msgid "Registration not found."
+msgstr ""
+
+#: src/AdditionalFeatures.php:600
+msgid "Registration approved. A confirmation email was sent."
+msgstr ""
+
+#: src/AdditionalFeatures.php:601
+msgid "Registration rejected. The attendee was notified."
+msgstr ""
+
+#: src/AdditionalFeatures.php:602
+msgid "Registration deleted."
+msgstr ""
+
+#. translators: %s: event title
+#: src/AdditionalFeatures.php:631
+#, php-format
+msgid "Registration update: %s"
+msgstr ""
+
+#. translators: %s: event title
+#: src/AdditionalFeatures.php:636
+#, php-format
+msgid "Your registration for %s was not approved."
+msgstr ""
+
+#. translators: %s: event title
+#: src/AdditionalFeatures.php:642
+#, php-format
+msgid "Registration received: %s"
+msgstr ""
+
+#. translators: %s: event title
+#: src/AdditionalFeatures.php:647
+#: src/AdditionalFeatures.php:659
 #, php-format
 msgid "Thank you for registering for %s!"
 msgstr ""
 
-#: src/AdditionalFeatures.php:424
+#: src/AdditionalFeatures.php:650
+msgid "Your registration is pending approval. You will receive another email when it is reviewed."
+msgstr ""
+
+#. translators: %s: event title
+#: src/AdditionalFeatures.php:654
+#, php-format
+msgid "Registration Confirmation: %s"
+msgstr ""
+
+#: src/AdditionalFeatures.php:664
 msgid "Event Details:"
 msgstr ""
 
-#: src/AdditionalFeatures.php:425
-#: src/WooCommerce.php:344
+#: src/AdditionalFeatures.php:665
+#: src/WooCommerce.php:1037
+#: src/WooCommerce.php:1041
 msgid "Event:"
 msgstr ""
 
-#: src/AdditionalFeatures.php:429
+#: src/AdditionalFeatures.php:667
 msgid "Date:"
 msgstr ""
 
-#: src/AdditionalFeatures.php:432
+#: src/AdditionalFeatures.php:669
 msgid "URL:"
 msgstr ""
 
-#: src/AdditionalFeatures.php:435
-msgid "Your registration is pending approval. You will receive another email when approved."
+#: src/Admin/Ajax.php:88
+#: src/Admin/Ajax.php:119
+#: src/Admin/MetaBoxes.php:544
+msgid "Enter a name."
 msgstr ""
 
-#: src/AdditionalFeatures.php:472
-msgid "CANCELLED"
+#: src/Admin/Ajax.php:124
+msgid "Enter a valid email address."
 msgstr ""
 
-#: src/AdditionalFeatures.php:473
-msgid "POSTPONED"
-msgstr ""
-
-#: src/AdditionalFeatures.php:474
-msgid "RESCHEDULED"
-msgstr ""
-
-#: src/AdditionalFeatures.php:475
-msgid "SOLD OUT"
-msgstr ""
-
-#: src/AdditionalFeatures.php:476
-msgid "COMPLETED"
+#: src/Admin/Ajax.php:153
+msgid "Permission denied"
 msgstr ""
 
 #: src/Admin/Columns.php:37
-#: src/Admin/MetaBoxes.php:158
+#: src/Admin/MetaBoxes.php:169
+#: src/Admin/MetaBoxes.php:170
 #: src/Import/Tribe.php:104
-#: src/PostTypes.php:63
-#: src/Shortcodes.php:101
+#: src/PostTypes.php:68
+#: src/Shortcodes.php:97
 msgid "Venue"
 msgstr ""
 
 #: src/Admin/Columns.php:38
-#: src/PostTypes.php:46
+#: src/PostTypes.php:51
+#: templates/single-event.php:136
 msgid "Organizer"
 msgstr ""
 
@@ -325,177 +393,222 @@ msgstr ""
 msgid "Event Venue & Organizers"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:170
+#: src/Admin/MetaBoxes.php:172
 msgid "Select a venue..."
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:177
-#: src/PostTypes.php:43
-#: src/PostTypes.php:45
-msgid "Organizers"
+#: src/Admin/MetaBoxes.php:180
+msgid "Create venue"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:199
-msgid "No venues found. Create venues first."
+#: src/Admin/MetaBoxes.php:181
+#: src/Admin/MetaBoxes.php:215
+msgid "Create and select"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:183
+#: src/Admin/MetaBoxes.php:400
+msgid "Street Address"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:184
+#: src/Admin/MetaBoxes.php:402
+msgid "Postal Code"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:185
+#: src/Admin/MetaBoxes.php:401
+msgid "City"
 msgstr ""
 
 #: src/Admin/MetaBoxes.php:202
-msgid "No organizers found. Create organizers first."
+#: src/PostTypes.php:48
+#: src/PostTypes.php:50
+msgid "Organizers"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:244
+#: src/Admin/MetaBoxes.php:214
+msgid "Create organizer"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:218
+#: src/Admin/MetaBoxes.php:404
+#: src/Admin/MetaBoxes.php:489
+msgid "Phone"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:294
 #: assets/blocks.js:521
 msgid "Event Price"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:264
-#: src/Blocks.php:831
+#: src/Admin/MetaBoxes.php:314
+#: src/Blocks.php:825
 msgid "Price"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:269
+#: src/Admin/MetaBoxes.php:319
 msgid "Currency"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:287
+#: src/Admin/MetaBoxes.php:337
 msgid "Leave price empty if the event is free"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:324
+#: src/Admin/MetaBoxes.php:374
 msgid "Venue Details"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:336
+#: src/Admin/MetaBoxes.php:386
 msgid "Featured Image"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:342
+#: src/Admin/MetaBoxes.php:392
 msgid "Set Featured Image"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:344
+#: src/Admin/MetaBoxes.php:394
 msgid "Remove Image"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:350
-msgid "Street Address"
-msgstr ""
-
-#: src/Admin/MetaBoxes.php:351
-msgid "City"
-msgstr ""
-
-#: src/Admin/MetaBoxes.php:352
-msgid "Postal Code"
-msgstr ""
-
-#: src/Admin/MetaBoxes.php:353
+#: src/Admin/MetaBoxes.php:403
 msgid "Country"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:354
-#: src/Admin/MetaBoxes.php:439
-msgid "Phone"
-msgstr ""
-
-#: src/Admin/MetaBoxes.php:356
-#: src/Admin/MetaBoxes.php:441
+#: src/Admin/MetaBoxes.php:406
+#: src/Admin/MetaBoxes.php:491
 msgid "Website"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:357
+#: src/Admin/MetaBoxes.php:407
 msgid "Facebook URL"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:358
+#: src/Admin/MetaBoxes.php:408
 msgid "Instagram URL"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:369
+#: src/Admin/MetaBoxes.php:419
 msgid "Google Maps"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:373
+#: src/Admin/MetaBoxes.php:423
 msgid "Show \"Get Directions\" link"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:378
+#: src/Admin/MetaBoxes.php:428
 msgid "Custom Google Maps URL (optional)"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:380
+#: src/Admin/MetaBoxes.php:430
 msgid "Leave empty to auto-generate from address fields"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:387
+#: src/Admin/MetaBoxes.php:437
 msgid "Other Social Media URLs"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:388
+#: src/Admin/MetaBoxes.php:438
 msgid "One URL per line"
 msgstr ""
 
-#: src/Admin/MetaBoxes.php:428
+#: src/Admin/MetaBoxes.php:478
 msgid "Organizer Details"
 msgstr ""
 
-#: src/Admin/Settings.php:103
+#: src/Admin/MetaBoxes.php:543
+msgid "Saving…"
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:545
+msgid "Venue created."
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:546
+msgid "Organizer created."
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:547
+msgid "Could not save. Try again."
+msgstr ""
+
+#: src/Admin/MetaBoxes.php:548
+msgid "Edit details"
+msgstr ""
+
+#: src/Admin/Settings.php:192
 msgid "Events Settings"
 msgstr ""
 
-#: src/Admin/Settings.php:104
+#: src/Admin/Settings.php:193
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/Settings.php:129
+#: src/Admin/Settings.php:218
 msgid "Cleanup"
 msgstr ""
 
-#: src/Admin/Settings.php:136
+#: src/Admin/Settings.php:225
 msgid "Auto-trash finished events"
 msgstr ""
 
-#: src/Admin/Settings.php:144
+#: src/Admin/Settings.php:233
 msgid "Days after end date"
 msgstr ""
 
-#: src/Admin/Settings.php:152
+#: src/Admin/Settings.php:241
 msgid "Appearance"
 msgstr ""
 
-#: src/Admin/Settings.php:159
+#: src/Admin/Settings.php:248
 msgid "Color mode"
 msgstr ""
 
-#: src/Admin/Settings.php:167
+#: src/Admin/Settings.php:256
 msgid "Primary color"
 msgstr ""
 
-#: src/Admin/Settings.php:175
+#: src/Admin/Settings.php:264
 msgid "Accent color"
 msgstr ""
 
-#: src/Admin/Settings.php:339
+#: src/Admin/Settings.php:272
+msgid "Links"
+msgstr ""
+
+#: src/Admin/Settings.php:279
+msgid "Kort link titel"
+msgstr ""
+
+#: src/Admin/Settings.php:287
+msgid "Link til enkelt begivenhed"
+msgstr ""
+
+#: src/Admin/Settings.php:534
 msgid "Events are moved to Trash a set number of days after their end date."
 msgstr ""
 
-#: src/Admin/Settings.php:348
+#: src/Admin/Settings.php:543
 msgid "Choose whether event UI colors follow the theme or use plugin tokens."
 msgstr ""
 
-#: src/Admin/Settings.php:367
+#: src/Admin/Settings.php:552
+msgid "Vælg adressen til oversigtssiden og til den enkelte begivenhed. De nye links gælder, når du gemmer."
+msgstr ""
+
+#: src/Admin/Settings.php:571
 msgid "Automatically move finished events to Trash"
 msgstr ""
 
-#: src/Admin/Settings.php:391
+#: src/Admin/Settings.php:595
 msgid "Number of days after event_end (or event_start if end is missing) before trashing. Default: 30."
 msgstr ""
 
-#: src/Admin/Settings.php:413
+#: src/Admin/Settings.php:617
 msgid "Follow theme"
 msgstr ""
 
-#: src/Admin/Settings.php:423
+#: src/Admin/Settings.php:627
 msgid "Custom palette"
 msgstr ""
 
@@ -512,15 +625,21 @@ msgid "Venue not found."
 msgstr ""
 
 #: src/Blocks.php:533
+#: templates/single-organizer.php:75
+#: templates/single-venue.php:93
 msgid "Phone:"
 msgstr ""
 
 #: src/Blocks.php:536
-#: templates/single-event.php:115
+#: templates/single-event.php:117
+#: templates/single-organizer.php:79
+#: templates/single-venue.php:97
 msgid "Email:"
 msgstr ""
 
 #: src/Blocks.php:549
+#: templates/single-event.php:125
+#: templates/single-venue.php:129
 msgid "Get directions"
 msgstr ""
 
@@ -548,13 +667,33 @@ msgstr ""
 msgid "Invalid start date format."
 msgstr ""
 
-#: src/Blocks.php:718
-#: src/Blocks.php:771
+#: src/Blocks.php:715
+#: src/Blocks.php:765
 msgid "No upcoming events found."
 msgstr ""
 
-#: src/Blocks.php:818
+#: src/Blocks.php:812
 msgid "Price block can only be used in event posts."
+msgstr ""
+
+#: src/functions-templates.php:62
+msgid "CANCELLED"
+msgstr ""
+
+#: src/functions-templates.php:63
+msgid "POSTPONED"
+msgstr ""
+
+#: src/functions-templates.php:64
+msgid "RESCHEDULED"
+msgstr ""
+
+#: src/functions-templates.php:65
+msgid "SOLD OUT"
+msgstr ""
+
+#: src/functions-templates.php:66
+msgid "COMPLETED"
 msgstr ""
 
 #: src/ICal.php:68
@@ -665,11 +804,6 @@ msgstr ""
 msgid "End Date"
 msgstr ""
 
-#: src/Import/Tribe.php:106
-#: src/OrganizerCapabilities.php:359
-msgid "Actions"
-msgstr ""
-
 #: src/Import/Tribe.php:129
 msgid "(Edit)"
 msgstr ""
@@ -711,9 +845,10 @@ msgstr ""
 msgid "You do not have permission to import events."
 msgstr ""
 
+#. translators: %1$d is the number of events imported, %2$d is the number of events skipped.
 #: src/Import/Tribe.php:386
 #, php-format
-msgid "Successfully imported %d event(s). Skipped: %d"
+msgid "Successfully imported %1$d event(s). Skipped: %2$d"
 msgstr ""
 
 #: src/OrganizerCapabilities.php:66
@@ -750,8 +885,9 @@ msgid "You have no events yet."
 msgstr ""
 
 #: src/OrganizerCapabilities.php:356
-#: src/PostTypes.php:25
-#: src/WooCommerce.php:319
+#: src/PostTypes.php:27
+#: src/WooCommerce.php:824
+#: src/WooCommerce.php:980
 msgid "Event"
 msgstr ""
 
@@ -827,21 +963,66 @@ msgstr ""
 msgid "Link this user account to an organizer post"
 msgstr ""
 
-#: src/PostTypes.php:22
 #: src/PostTypes.php:24
+#: src/PostTypes.php:26
 msgid "Events"
 msgstr ""
 
-#: src/PostTypes.php:60
-#: src/PostTypes.php:62
+#: src/PostTypes.php:65
+#: src/PostTypes.php:67
 msgid "Venues"
 msgstr ""
 
-#: src/Shortcodes.php:49
+#: src/Reset.php:128
+msgid "You do not have permission to reset this plugin."
+msgstr ""
+
+#: src/Reset.php:172
+msgid "Reset cancelled. Type RESET in the confirmation field to continue."
+msgstr ""
+
+#. translators: 1: events deleted, 2: venues deleted, 3: organizers deleted, 4: terms deleted
+#: src/Reset.php:189
+#, php-format
+msgid "Plugin reset complete. Deleted %1$d events, %2$d venues, %3$d organizers, and %4$d terms. Settings were restored to defaults."
+msgstr ""
+
+#: src/Reset.php:197
+msgid "Plugin reset complete. Settings were restored to defaults."
+msgstr ""
+
+#: src/Reset.php:214
+#: src/Reset.php:248
+msgid "Reset plugin"
+msgstr ""
+
+#: src/Reset.php:216
+msgid "Permanently delete all events, venues, organizers, categories, and tags, and restore plugin settings to defaults. Import tracking is cleared so Tribe events can be imported again."
+msgstr ""
+
+#: src/Reset.php:219
+msgid "WooCommerce products, orders, media files, and WordPress users are not deleted. This cannot be undone."
+msgstr ""
+
+#. translators: %s: confirmation token RESET
+#: src/Reset.php:229
+#, php-format
+msgid "Type %s to confirm."
+msgstr ""
+
+#: src/Reset.php:268
+msgid "Type RESET in the confirmation field to continue."
+msgstr ""
+
+#: src/Reset.php:271
+msgid "This permanently deletes all plugin events, venues, organizers, and terms. Continue?"
+msgstr ""
+
+#: src/Shortcodes.php:45
 msgid "No upcoming events"
 msgstr ""
 
-#: src/Shortcodes.php:112
+#: src/Shortcodes.php:108
 msgid "Organizer(s)"
 msgstr ""
 
@@ -881,91 +1062,127 @@ msgstr ""
 msgid "Organizer Category"
 msgstr ""
 
-#: src/WooCommerce.php:58
+#: src/WooCommerce.php:336
 msgid "Ticket Settings (WooCommerce)"
 msgstr ""
 
-#: src/WooCommerce.php:80
+#: src/WooCommerce.php:359
 msgid "Enable ticket sales"
 msgstr ""
 
-#: src/WooCommerce.php:214
+#: src/WooCommerce.php:364
 msgid "Ticket Products:"
 msgstr ""
 
-#: src/WooCommerce.php:228
+#: src/WooCommerce.php:378
 msgid "No products found"
 msgstr ""
 
-#: src/WooCommerce.php:240
+#: src/WooCommerce.php:391
 msgid "Select one or more WooCommerce products as ticket types. Hold Ctrl/Cmd to select multiple."
 msgstr ""
 
-#: src/WooCommerce.php:244
+#: src/WooCommerce.php:396
+msgid "Member prices"
+msgstr ""
+
+#: src/WooCommerce.php:397
+msgid "Optional price for logged-in members, per ticket type. Leave empty to charge the catalog price. 0 is free for members. Save newly selected products before setting their member price."
+msgstr ""
+
+#. translators: %s: ticket product name
+#: src/WooCommerce.php:410
+#, php-format
+msgid "Member price (%s)"
+msgstr ""
+
+#: src/WooCommerce.php:430
 msgid "Event Capacity:"
 msgstr ""
 
-#: src/WooCommerce.php:246
+#: src/WooCommerce.php:432
 msgid "Shared maximum attendees across all ticket types (0 = unlimited). Each product also keeps its own WooCommerce stock."
 msgstr ""
 
-#: src/WooCommerce.php:250
+#: src/WooCommerce.php:437
 msgid "Create New Product"
 msgstr ""
 
-#: src/WooCommerce.php:321
+#: src/WooCommerce.php:537
 msgid "Get Tickets"
 msgstr ""
 
-#: src/WooCommerce.php:327
+#. translators: %1$d is the number of tickets remaining, %2$d is the total number of tickets.
+#: src/WooCommerce.php:543
 #, php-format
-msgid "Available: %d / %d tickets"
+msgid "Available: %1$d / %2$d tickets"
 msgstr ""
 
-#: src/WooCommerce.php:334
+#: src/WooCommerce.php:550
 msgid "Sorry, this event is sold out."
 msgstr ""
 
-#: src/WooCommerce.php:351
-msgid "Price:"
-msgstr ""
-
-#: src/WooCommerce.php:355
+#: src/WooCommerce.php:571
 msgid "This ticket type is sold out."
 msgstr ""
 
-#: src/WooCommerce.php:366
+#: src/WooCommerce.php:583
 msgid "Buy Ticket"
 msgstr ""
 
-#: src/WooCommerce.php:376
+#: src/WooCommerce.php:593
 msgid "Sorry, no ticket types are currently available."
 msgstr ""
 
-#: src/WooCommerce.php:468
+#: src/WooCommerce.php:618
+msgid "Price:"
+msgstr ""
+
+#: src/WooCommerce.php:632
+msgid "Member price:"
+msgstr ""
+
+#: src/WooCommerce.php:633
+msgid "Log in to get the member price"
+msgstr ""
+
+#: src/WooCommerce.php:691
 msgid "Sorry, this event does not have enough remaining capacity for that quantity."
 msgstr ""
-#: src/WooCommerce.php:325
+
+#. translators: 1: event title, 2: remaining ticket count
+#: src/WooCommerce.php:721
+#: src/WooCommerce.php:764
+#, php-format
+msgid "Not enough remaining capacity for \"%1$s\". Only %2$d ticket(s) left."
+msgstr ""
+
+#: src/WooCommerce.php:840
+#: src/WooCommerce.php:1016
+msgid "Member price"
+msgstr ""
+
+#: src/WooCommerce.php:986
 msgid "Event Date"
 msgstr ""
 
-#: src/WooCommerce.php:358
+#: src/WooCommerce.php:1055
 msgid "Attendee Name"
 msgstr ""
 
-#: src/WooCommerce.php:359
+#: src/WooCommerce.php:1056
 msgid "Full name of attendee"
 msgstr ""
 
-#: src/WooCommerce.php:366
+#: src/WooCommerce.php:1063
 msgid "Attendee Email"
 msgstr ""
 
-#: src/WooCommerce.php:367
+#: src/WooCommerce.php:1064
 msgid "Email for ticket confirmation"
 msgstr ""
 
-#: src/WooCommerce.php:417
+#: src/WooCommerce.php:1117
 msgid "Event Ticket"
 msgstr ""
 
@@ -1099,32 +1316,53 @@ msgstr ""
 msgid "Visning:"
 msgstr ""
 
-#: templates/single-event.php:91
+#: templates/single-event.php:93
 msgid "Venue Information"
 msgstr ""
 
-#: templates/single-event.php:112
+#: templates/single-event.php:114
 msgid "Telefon:"
 msgstr ""
 
-#: templates/single-event.php:150
-msgid "Kategorier:"
+#: templates/single-event.php:160
+msgid "Categories"
 msgstr ""
 
-#: templates/single-event.php:163
-msgid "Tags:"
+#: templates/single-event.php:173
+msgid "Tags"
 msgstr ""
 
-#: templates/single-event.php:192
-msgid "Forrige Event:"
+#: templates/single-event.php:203
+msgid "Forrige Event"
 msgstr ""
 
-#: templates/single-event.php:201
-msgid "Næste Event:"
+#: templates/single-event.php:212
+msgid "Næste Event"
 msgstr ""
 
-#: templates/single-event.php:210
+#: templates/single-event.php:221
 msgid "← Tilbage til alle events"
+msgstr ""
+
+#: templates/single-organizer.php:85
+#: templates/single-venue.php:103
+msgid "Website:"
+msgstr ""
+
+#: templates/single-organizer.php:96
+msgid "Upcoming events"
+msgstr ""
+
+#: templates/single-venue.php:113
+msgid "Facebook"
+msgstr ""
+
+#: templates/single-venue.php:116
+msgid "Instagram"
+msgstr ""
+
+#: templates/single-venue.php:138
+msgid "Upcoming events at this venue"
 msgstr ""
 
 #. translators: %s: event category name
@@ -1294,47 +1532,4 @@ msgstr ""
 
 #: assets/blocks.js:648
 msgid "Before amount (DKK 100)"
-msgstr ""
-
-#: src/Reset.php:127
-msgid "You do not have permission to reset this plugin."
-msgstr ""
-
-#: src/Reset.php:171
-msgid "Reset cancelled. Type RESET in the confirmation field to continue."
-msgstr ""
-
-#. translators: 1: events deleted, 2: venues deleted, 3: organizers deleted, 4: terms deleted
-#: src/Reset.php:188
-msgid "Plugin reset complete. Deleted %1$d events, %2$d venues, %3$d organizers, and %4$d terms. Settings were restored to defaults."
-msgstr ""
-
-#: src/Reset.php:196
-msgid "Plugin reset complete. Settings were restored to defaults."
-msgstr ""
-
-#: src/Reset.php:213
-#: src/Reset.php:247
-msgid "Reset plugin"
-msgstr ""
-
-#: src/Reset.php:215
-msgid "Permanently delete all events, venues, organizers, categories, and tags, and restore plugin settings to defaults. Import tracking is cleared so Tribe events can be imported again."
-msgstr ""
-
-#: src/Reset.php:218
-msgid "WooCommerce products, orders, media files, and WordPress users are not deleted. This cannot be undone."
-msgstr ""
-
-#. translators: %s: confirmation token RESET
-#: src/Reset.php:228
-msgid "Type %s to confirm."
-msgstr ""
-
-#: src/Reset.php:267
-msgid "Type RESET in the confirmation field to continue."
-msgstr ""
-
-#: src/Reset.php:270
-msgid "This permanently deletes all plugin events, venues, organizers, and terms. Continue?"
 msgstr ""

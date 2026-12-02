@@ -120,11 +120,11 @@ get_header(); ?>
                                         <?php endif; ?>
 
                                         <?php if ( $directions_url ) : ?>
-                                            <p class="venue-directions">
-                                                <a href="<?php echo esc_url( $directions_url ); ?>" target="_blank" rel="noopener noreferrer">
+                                            <div class="venue-directions wp-block-button">
+                                                <a href="<?php echo esc_url( $directions_url ); ?>" target="_blank" rel="noopener noreferrer" class="wp-block-button__link wp-element-button">
                                                     <?php esc_html_e( 'Get directions', 'wp-events' ); ?>
                                                 </a>
-                                            </p>
+                                            </div>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -133,7 +133,7 @@ get_header(); ?>
                         <div class="event-org-tax">
                         <?php if ( is_array( $organizer_ids ) && ! empty( $organizer_ids ) ) : ?>
                             <div class="event-organizers">
-                                <h5><span class="dashicons dashicons-admin-users"></span><?php esc_html_e( 'Organizer', 'wp-events' ); ?></h5>
+                                <h5><?php esc_html_e( 'Organizer', 'wp-events' ); ?></h5>
                                 <?php 
                                 $organizer_links = array();
                                 foreach ( $organizer_ids as $organizer_id ) {

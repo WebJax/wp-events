@@ -382,8 +382,8 @@ class Tribe {
 				$skipped++;
 			}
 		}
-
-		$msg = sprintf( __( 'Successfully imported %d event(s). Skipped: %d', 'wp-events' ), $imported, $skipped );
+		// translators: %1$d is the number of events imported, %2$d is the number of events skipped.
+		$msg = sprintf( __( 'Successfully imported %1$d event(s). Skipped: %2$d', 'wp-events' ), $imported, $skipped );
 		wp_safe_redirect(
 			add_query_arg(
 				array(

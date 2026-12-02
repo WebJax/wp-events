@@ -539,7 +539,8 @@ class WooCommerce {
 		if ( null !== $remaining ) {
 			$button_html .= '<p>';
 			$button_html .= sprintf(
-				esc_html__( 'Available: %d / %d tickets', 'wp-events' ),
+				// translators: %1$d is the number of tickets remaining, %2$d is the total number of tickets.
+				esc_html__( 'Available: %1$d / %2$d tickets', 'wp-events' ),
 				$remaining,
 				(int) $capacity
 			);
