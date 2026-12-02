@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: WP Events 0.9.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-events\n"
 "POT-Creation-Date: 2026-07-31T01:55:44+00:00\n"
-"PO-Revision-Date: 2026-12-02 00:39+0100\n"
+"PO-Revision-Date: 2026-12-02 03:30+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: da_DK\n"
@@ -1333,3 +1333,76 @@ msgid ""
 msgstr ""
 "Dette sletter permanent alle plugin-events, venues, arrangører og "
 "kategorier/tags. Fortsæt?"
+
+#: src/Admin/Settings.php:312
+msgid "Become a member link"
+msgstr "Link til Bliv medlem"
+
+#: src/Admin/Settings.php:772
+msgid "Page for the Become a member button. Guests see it next to login. Logged-in visitors who are not members see it instead of login."
+msgstr "Side til knappen Bliv medlem. Gæster ser den ved siden af login. Indloggede besøgende, der ikke er medlemmer, ser den i stedet for login."
+
+#: src/WooCommerce.php:408
+msgid "Optional price for visitors with an active membership, per ticket type. Leave empty to charge the catalog price. 0 is free for members. Save newly selected products before setting their member price."
+msgstr "Valgfri pris for besøgende med et aktivt medlemskab, pr. billettype. Lad feltet stå tomt for at bruge katalogprisen. 0 er gratis for medlemmer. Gem nyligt valgte produkter, før du sætter deres medlemspris."
+
+#: src/WooCommerce.php:641
+msgid "Member price:"
+msgstr "Medlemspris:"
+
+#: src/WooCommerce.php:665
+msgid "Log in to get the member price"
+msgstr "Log ind for at få medlemsprisen"
+
+#: src/WooCommerce.php:671
+msgid "Become a member"
+msgstr "Bliv medlem"
+
+#: src/WooCommerce.php:675
+msgid "An active membership is required for the member price."
+msgstr "Medlemsprisen kræver et aktivt medlemskab."
+
+#: src/WooCommerce.php:726
+msgid "Something went wrong. Please try again."
+msgstr "Noget gik galt. Prøv igen."
+
+#: src/WooCommerce.php:746
+#: src/WooCommerce.php:767
+msgid "Log in"
+msgstr "Log ind"
+
+#: src/WooCommerce.php:748
+msgid "Close"
+msgstr "Luk"
+
+#: src/WooCommerce.php:753
+msgid "Username or email"
+msgstr "Brugernavn eller e-mail"
+
+#: src/WooCommerce.php:757
+msgid "Password"
+msgstr "Adgangskode"
+
+#: src/WooCommerce.php:763
+msgid "Remember me"
+msgstr "Husk mig"
+
+#: src/WooCommerce.php:771
+msgid "Forgot your password?"
+msgstr "Glemt adgangskode?"
+
+#: src/WooCommerce.php:788
+msgid "The login form has expired. Reload the page and try again."
+msgstr "Login-formularen er udløbet. Genindlæs siden, og prøv igen."
+
+#: src/WooCommerce.php:803
+msgid "Too many login attempts. Please wait a few minutes and try again."
+msgstr "For mange loginforsøg. Vent et par minutter, og prøv igen."
+
+#: src/WooCommerce.php:818
+msgid "Enter both your username and password."
+msgstr "Skriv både brugernavn og adgangskode."
+
+#: src/WooCommerce.php:844
+msgid "The username or password is not correct."
+msgstr "Brugernavnet eller adgangskoden er ikke rigtig."

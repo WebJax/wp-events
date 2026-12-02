@@ -27,6 +27,13 @@ class WooCommerce {
 	const MEMBER_PRICES_META = 'ticket_member_prices';
 
 	/**
+	 * Whether this request should print the member-price login dialog.
+	 *
+	 * @var bool
+	 */
+	protected static $login_dialog_needed = false;
+
+	/**
 	 * Initialize WooCommerce integration
 	 */
 	public static function init() {
@@ -72,6 +79,10 @@ class WooCommerce {
 		add_action( 'save_post_event', array( __CLASS__, 'sync_ticket_stock' ), 20 );
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'sync_capacity_on_order_status_change' ), 10, 4 );
 		add_action( 'woocommerce_order_refunded', array( __CLASS__, 'sync_capacity_on_order_refunded' ) );
+
+		add_action( 'wp_ajax_nopriv_wpevents_member_login', array( __CLASS__, 'ajax_member_login' ) );
+		add_action( 'wp_ajax_wpevents_member_login', array( __CLASS__, 'ajax_member_login' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'render_member_login_dialog' ), 5 );
 	}
 
 	/**
@@ -394,7 +405,7 @@ class WooCommerce {
 		<?php if ( ! empty( $ticket_product_ids ) ) : ?>
 			<p>
 				<strong><?php esc_html_e( 'Member prices', 'wp-events' ); ?></strong><br>
-				<small><?php esc_html_e( 'Optional price for logged-in members, per ticket type. Leave empty to charge the catalog price. 0 is free for members. Save newly selected products before setting their member price.', 'wp-events' ); ?></small>
+				<small><?php esc_html_e( 'Optional price for visitors with an active membership, per ticket type. Leave empty to charge the catalog price. 0 is free for members. Save newly selected products before setting their member price.', 'wp-events' ); ?></small>
 			</p>
 			<?php foreach ( $ticket_product_ids as $product_id ) : ?>
 				<?php
@@ -614,7 +625,7 @@ class WooCommerce {
 			$member_html = function_exists( 'wc_price' ) ? wc_price( $member_price ) : esc_html( (string) $member_price );
 		}
 
-		$html = '<p style="margin: 6px 0;"><strong>' . esc_html__( 'Price:', 'wp-events' ) . '</strong> ';
+		$html  = '<p class="wp-events-ticket-price"><strong>' . esc_html__( 'Price:', 'wp-events' ) . '</strong> ';
 		if ( $qualified && $member_html ) {
 			$html .= '<del>' . $catalog_html . '</del> ' . $member_html;
 		} else {
@@ -626,13 +637,229 @@ class WooCommerce {
 			return $html;
 		}
 
-		$login_url = wp_login_url( get_permalink( $event_id ) );
-		$html     .= '<p class="wp-events-member-price" style="margin: 6px 0;">';
-		$html     .= '<strong>' . esc_html__( 'Member price:', 'wp-events' ) . '</strong> ' . $member_html;
-		$html     .= ' <a href="' . esc_url( $login_url ) . '">' . esc_html__( 'Log in to get the member price', 'wp-events' ) . '</a>';
-		$html     .= '</p>';
+		$html .= '<p class="wp-events-member-price">';
+		$html .= '<strong>' . esc_html__( 'Member price:', 'wp-events' ) . '</strong> ' . $member_html;
+		$html .= '</p>';
+		$html .= self::render_member_price_actions();
 
 		return $html;
+	}
+
+	/**
+	 * Actions for visitors who do not currently qualify for the member price.
+	 *
+	 * Guests get a login dialog. Everyone who is not an active member gets a
+	 * link to the membership page configured in settings.
+	 *
+	 * @return string
+	 */
+	protected static function render_member_price_actions() {
+		self::enqueue_ticket_styles();
+
+		$actions        = array();
+		$membership_url = Admin\Settings::membership_url();
+
+		if ( ! is_user_logged_in() ) {
+			self::flag_member_login_dialog();
+			$actions[] = '<button class="button wp-events-member-login" type="button" data-wpevents-open-login="true" aria-haspopup="dialog" aria-controls="wp-events-login-dialog">'
+				. esc_html__( 'Log in to get the member price', 'wp-events' )
+				. '</button>';
+		}
+
+		if ( '' !== $membership_url ) {
+			$actions[] = '<a class="button wp-events-become-member" href="' . esc_url( $membership_url ) . '">'
+				. esc_html__( 'Become a member', 'wp-events' )
+				. '</a>';
+		} elseif ( is_user_logged_in() ) {
+			$actions[] = '<span class="wp-events-member-price-note">'
+				. esc_html__( 'An active membership is required for the member price.', 'wp-events' )
+				. '</span>';
+		}
+
+		if ( empty( $actions ) ) {
+			return '';
+		}
+
+		return '<p class="wp-events-member-price-actions">' . implode( '', $actions ) . '</p>';
+	}
+
+	/**
+	 * Ensure ticket styles are available, including when they are enqueued from the content.
+	 *
+	 * @return void
+	 */
+	protected static function enqueue_ticket_styles() {
+		wp_enqueue_style(
+			'wp-events-frontend',
+			WPEVENTS_PLUGIN_URL . 'assets/wp-events-frontend.css',
+			array(),
+			WPEVENTS_VERSION
+		);
+	}
+
+	/**
+	 * Queue the login dialog and its script once per request.
+	 *
+	 * @return void
+	 */
+	protected static function flag_member_login_dialog() {
+		self::$login_dialog_needed = true;
+
+		if ( wp_script_is( 'wpevents-member-login', 'enqueued' ) ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'wpevents-member-login',
+			WPEVENTS_PLUGIN_URL . 'assets/member-login.js',
+			array(),
+			WPEVENTS_VERSION,
+			true
+		);
+
+		wp_localize_script(
+			'wpevents-member-login',
+			'wpeventsMemberLogin',
+			array(
+				'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+				'nonce'        => wp_create_nonce( 'wpevents_member_login' ),
+				'genericError' => __( 'Something went wrong. Please try again.', 'wp-events' ),
+			)
+		);
+	}
+
+	/**
+	 * Login dialog for the member price. Printed once, in the footer.
+	 *
+	 * @return void
+	 */
+	public static function render_member_login_dialog() {
+		if ( ! self::$login_dialog_needed || is_user_logged_in() ) {
+			return;
+		}
+
+		$lost_url = function_exists( 'wc_lostpassword_url' ) ? wc_lostpassword_url() : '';
+		?>
+		<dialog id="wp-events-login-dialog" class="wp-events-login-dialog" aria-labelledby="wp-events-login-title">
+			<form class="wp-events-login-dialog__form" data-wpevents-login-form>
+				<div class="wp-events-login-dialog__header">
+					<h2 id="wp-events-login-title" class="wp-events-login-dialog__title"><?php esc_html_e( 'Log in', 'wp-events' ); ?></h2>
+					<button class="wp-events-login-dialog__close" type="button" data-wpevents-close-login>
+						<?php esc_html_e( 'Close', 'wp-events' ); ?>
+					</button>
+				</div>
+				<p class="wp-events-login-dialog__error" data-wpevents-login-error role="alert" hidden></p>
+				<div class="wp-events-login-dialog__field">
+					<label for="wp-events-login-user"><?php esc_html_e( 'Username or email', 'wp-events' ); ?></label>
+					<input id="wp-events-login-user" name="login" type="text" autocomplete="username" required>
+				</div>
+				<div class="wp-events-login-dialog__field">
+					<label for="wp-events-login-password"><?php esc_html_e( 'Password', 'wp-events' ); ?></label>
+					<input id="wp-events-login-password" name="password" type="password" autocomplete="current-password" required>
+				</div>
+				<div class="wp-events-login-dialog__remember">
+					<label for="wp-events-login-remember">
+						<input id="wp-events-login-remember" name="remember" type="checkbox" value="1">
+						<?php esc_html_e( 'Remember me', 'wp-events' ); ?>
+					</label>
+				</div>
+				<div class="wp-events-login-dialog__actions">
+					<button class="button wp-events-member-login" type="submit"><?php esc_html_e( 'Log in', 'wp-events' ); ?></button>
+				</div>
+				<?php if ( '' !== $lost_url ) : ?>
+					<p class="wp-events-login-dialog__lost">
+						<a href="<?php echo esc_url( $lost_url ); ?>"><?php esc_html_e( 'Forgot your password?', 'wp-events' ); ?></a>
+					</p>
+				<?php endif; ?>
+			</form>
+		</dialog>
+		<?php
+	}
+
+	/**
+	 * Log the visitor in from the member-price dialog and reload on success.
+	 *
+	 * @return void
+	 */
+	public static function ajax_member_login() {
+		if ( ! check_ajax_referer( 'wpevents_member_login', 'nonce', false ) ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'The login form has expired. Reload the page and try again.', 'wp-events' ),
+				),
+				403
+			);
+		}
+
+		if ( is_user_logged_in() ) {
+			wp_send_json_success( array( 'reload' => true ) );
+		}
+
+		$attempt_key = self::login_attempt_key();
+		$attempts    = (int) get_transient( $attempt_key );
+		if ( $attempts >= 8 ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'Too many login attempts. Please wait a few minutes and try again.', 'wp-events' ),
+				),
+				429
+			);
+		}
+
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce checked above.
+		$raw_login = isset( $_POST['login'] ) ? trim( (string) wp_unslash( $_POST['login'] ) ) : '';
+		$password  = isset( $_POST['password'] ) ? (string) wp_unslash( $_POST['password'] ) : '';
+		$remember  = ! empty( $_POST['remember'] );
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		if ( '' === $raw_login || '' === $password ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'Enter both your username and password.', 'wp-events' ),
+				),
+				400
+			);
+		}
+
+		if ( is_email( $raw_login ) ) {
+			$user_by_email = get_user_by( 'email', $raw_login );
+			$login         = $user_by_email ? $user_by_email->user_login : $raw_login;
+		} else {
+			$login = sanitize_user( $raw_login, true );
+		}
+
+		$user = wp_signon(
+			array(
+				'user_login'    => $login,
+				'user_password' => $password,
+				'remember'      => $remember,
+			),
+			is_ssl()
+		);
+
+		if ( is_wp_error( $user ) ) {
+			set_transient( $attempt_key, $attempts + 1, 15 * MINUTE_IN_SECONDS );
+			wp_send_json_error(
+				array(
+					'message' => __( 'The username or password is not correct.', 'wp-events' ),
+				),
+				401
+			);
+		}
+
+		delete_transient( $attempt_key );
+		wp_send_json_success( array( 'reload' => true ) );
+	}
+
+	/**
+	 * Transient key for failed login attempts from the current IP.
+	 *
+	 * @return string
+	 */
+	protected static function login_attempt_key() {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+
+		return 'wpe_login_' . md5( $ip );
 	}
 
 	/**
