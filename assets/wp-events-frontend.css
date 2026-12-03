@@ -856,6 +856,7 @@ i.icon-location:before {
 .event-footer {
     padding-top: 2rem;
     margin-top: 3rem;
+    margin-bottom: 3rem;
 }
 
 /* Event Navigation */
@@ -871,24 +872,8 @@ i.icon-location:before {
     flex: 1;
 }
 
-.prev-event a,
-.next-event a {
-    display: block;
-	line-height: normal;
-    padding: 1rem;
-    background: #f8f9fa;
-    border: 1px solid #dee2e6;
-    border-radius: 8px;
-    text-decoration: none;
-    color: #333;
-    transition: all 0.3s ease;
-}
-
-.prev-event a:hover,
-.next-event a:hover {
-    background: white;
-    border-color: var(--wpevents-color-primary, var(--wp--preset--color--primary, #007cba));
-    box-shadow: 0 2px 8px rgba(0, 124, 186, 0.1);
+.prev-event .wp-block-button__link.wp-element-button {
+	text-align: left;
 }
 
 .next-event {
@@ -898,14 +883,13 @@ i.icon-location:before {
 .nav-subtitle {
     display: block;
     font-size: 0.9rem;
-    color: #666;
     margin-bottom: 0.25rem;
 }
 
 .nav-title {
     display: block;
     font-weight: 600;
-    color: var(--wpevents-color-primary, var(--wp--preset--color--primary, #007cba));
+    color: var(--wpevents-color-primary, var(--wp--preset--color--primary-color, #007cba));
 }
 
 /* Back to Events */

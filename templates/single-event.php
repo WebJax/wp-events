@@ -75,6 +75,7 @@ get_header(); ?>
                                         - <?php echo esc_html( $formatted_end ); ?>
                                     <?php endif; ?>
                                 </time>
+                                <?php \WPEvents\ICal::add_ical_button(); ?>
                             </div>
                         <?php endif; ?>
                         
@@ -198,8 +199,8 @@ get_header(); ?>
                         ?>
                         
                         <?php if ( $prev_event ) : ?>
-                            <div class="prev-event">
-                                <a href="<?php echo esc_url( get_permalink( $prev_event->ID ) ); ?>" rel="prev">
+                            <div class="prev-event wp-block-button">
+                                <a href="<?php echo esc_url( get_permalink( $prev_event->ID ) ); ?>" rel="prev" class="wp-block-button__link wp-element-button">
                                     <span class="nav-subtitle"><?php esc_html_e( 'Previous Event', 'wp-events' ); ?></span>
                                     <span class="nav-title"><?php echo esc_html( get_the_title( $prev_event->ID ) ); ?></span>
                                 </a>
@@ -207,8 +208,8 @@ get_header(); ?>
                         <?php endif; ?>
                         
                         <?php if ( $next_event ) : ?>
-                            <div class="next-event">
-                                <a href="<?php echo esc_url( get_permalink( $next_event->ID ) ); ?>" rel="next">
+                            <div class="next-event wp-block-button">
+                                <a href="<?php echo esc_url( get_permalink( $next_event->ID ) ); ?>" rel="next" class="wp-block-button__link wp-element-button">
                                     <span class="nav-subtitle"><?php esc_html_e( 'Next Event', 'wp-events' ); ?></span>
                                     <span class="nav-title"><?php echo esc_html( get_the_title( $next_event->ID ) ); ?></span>
                                 </a>
@@ -216,8 +217,8 @@ get_header(); ?>
                         <?php endif; ?>
                     </div>
                     
-                    <div class="back-to-events">
-                        <a href="<?php echo esc_url( get_post_type_archive_link( 'event' ) ); ?>" class="btn btn-outline">
+                    <div class="back-to-events wp-block-button">
+                        <a href="<?php echo esc_url( get_post_type_archive_link( 'event' ) ); ?>" class="wp-block-button__link wp-element-button">
                             <?php esc_html_e( '← Back to all events', 'wp-events' ); ?>
                         </a>
                     </div>
