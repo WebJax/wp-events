@@ -22,9 +22,6 @@ class ICal {
 		// Handle iCal download requests.
 		add_action( 'template_redirect', array( __CLASS__, 'handle_ical_download' ) );
 
-		// Add iCal link to event content.
-		add_filter( 'the_content', array( __CLASS__, 'add_ical_button' ) );
-
 		// Register REST endpoint for feed.
 		add_action( 'rest_api_init', array( __CLASS__, 'register_rest_routes' ) );
 	}
@@ -209,14 +206,20 @@ class ICal {
 	}
 
 	/**
-	 * Add "Add to Calendar" button to event content
+	 * Output the "Add to Calendar" button for the current event.
+	 *
+	 * Renders nothing when the event has no start date.
 	 */
-	public static function add_ical_button( $content ) {
-		if ( ! is_singular( 'event' ) ) {
-			return $content;
+	public static function add_ical_button() {
+		$event_id = get_the_ID();
+		if ( ! $event_id || 'event' !== get_post_type( $event_id ) ) {
+			return;
 		}
 
-		$event_id = get_the_ID();
+		if ( ! get_post_meta( $event_id, 'event_start', true ) ) {
+			return;
+		}
+
 		$ical_url = add_query_arg(
 			array(
 				'ical_download' => '1',
@@ -225,14 +228,12 @@ class ICal {
 			get_permalink( $event_id )
 		);
 
-		$button  = '<div class="wp-events-ical-button" style="margin: 20px 0;">';
-		$button .= '<a href="' . esc_url( $ical_url ) . '" class="button wp-events-add-to-calendar" style="display: inline-block; padding: 10px 20px; background: #0073aa; color: white; text-decoration: none; border-radius: 3px;">';
-		$button .= '<span class="dashicons dashicons-calendar-alt" style="vertical-align: middle; margin-right: 5px;"></span>';
-		$button .= esc_html__( 'Add to Calendar', 'wp-events' );
-		$button .= '</a>';
-		$button .= '</div>';
-
-		return $content . $button;
+		echo '<div class="wp-events-ical-button wp-block-button">';
+		echo '<a href="' . esc_url( $ical_url ) . '" class="wp-events-add-to-calendar wp-block-button__link wp-element-button">';
+		echo '<span class="icon-calendar-check-o" aria-hidden="true"></span>';
+		echo esc_html__( 'Add to Calendar', 'wp-events' );
+		echo '</a>';
+		echo '</div>';
 	}
 
 	/**
