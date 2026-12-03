@@ -1089,8 +1089,8 @@ msgid "Telefon:"
 msgstr "Telefon:"
 
 #: templates/single-event.php:160
-msgid "Categories:"
-msgstr "Kategorier:"
+msgid "Categories"
+msgstr "Kategorier"
 
 #: templates/single-event.php:163
 msgid "Tags:"
