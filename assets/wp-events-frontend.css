@@ -661,8 +661,11 @@
     justify-content: stretch;
 }
 
-.event-meta .event-date {
+.event-date-container {
     grid-area: date;
+}
+
+.event-meta .event-date {
     padding-inline: 0;
     font-size: 1.6rem;
 }
@@ -913,6 +916,11 @@ i.icon-location:before {
     background: var(--wpevents-color-primary, var(--wp--preset--color--primary, #007cba));
     color: white;
 }
+@media (max-width: 1095px) {
+    .wp-events-single-page {
+        margin-top: 40px;
+    }
+}
 
 /* Responsive Design for Single Event */
 @media (max-width: 768px) {
@@ -932,9 +940,10 @@ i.icon-location:before {
         text-align: left;
     }
     
-    .event-venue-details {
+    .event-venue-details, .event-org-tax {
         padding: 0;
         margin-bottom: 0rem;
+        margin-top: 1rem;
     }
     
     .wp-events-single-page .container {
@@ -986,6 +995,10 @@ i.icon-location:before {
         height: auto;
         object-fit: cover;
     }
+
+	.event-meta .event-date {
+		font-size: 1.2rem
+	}
     
     .event-content {
         padding: 15px;
