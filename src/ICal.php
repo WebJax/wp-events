@@ -28,6 +28,7 @@ class ICal {
 
 	/**
 	 * Add custom query vars
+	 * @param array $vars
 	 */
 	public static function add_query_vars( $vars ) {
 		$vars[] = 'ical_download';
@@ -74,6 +75,7 @@ class ICal {
 
 	/**
 	 * Generate and send iCal file for an event
+	 * @param int $event_id
 	 */
 	public static function send_ical_file( $event_id ) {
 		$ical_content = self::generate_ical( $event_id );
@@ -98,6 +100,7 @@ class ICal {
 
 	/**
 	 * Generate iCal content for an event
+	 * @param int $event_id
 	 */
 	public static function generate_ical( $event_id ) {
 		$event = get_post( $event_id );
@@ -190,6 +193,7 @@ class ICal {
 
 	/**
 	 * Format date for iCal format
+	 * @param string $date_string
 	 */
 	protected static function format_ical_date( $date_string ) {
 		$timestamp = strtotime( $date_string );
@@ -198,6 +202,7 @@ class ICal {
 
 	/**
 	 * Escape text for iCal format
+	 * @param string $text
 	 */
 	protected static function escape_ical_text( $text ) {
 		$text = str_replace( array( "\r\n", "\n", "\r" ), ' ', $text );
@@ -271,6 +276,7 @@ class ICal {
 
 	/**
 	 * REST endpoint for single event iCal
+	 * @param \WP_REST_Request $request
 	 */
 	public static function rest_get_ical( $request ) {
 		$event_id = $request['id'];
