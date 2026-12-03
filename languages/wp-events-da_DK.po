@@ -1089,7 +1089,7 @@ msgid "Telefon:"
 msgstr "Telefon:"
 
 #: templates/single-event.php:150
-msgid "Kategorier:"
+msgid "Categories:"
 msgstr "Kategorier:"
 
 #: templates/single-event.php:163
@@ -1406,3 +1406,20 @@ msgstr "Skriv både brugernavn og adgangskode."
 #: src/WooCommerce.php:844
 msgid "The username or password is not correct."
 msgstr "Brugernavnet eller adgangskoden er ikke rigtig."
+
+#: src/WooCommerce.php
+msgid "Member price"
+msgstr "Medlemspris"
+
+#: src/WooCommerce.php
+msgid "Regular price"
+msgstr "Normalpris"
+
+#. translators: %s: amount saved per ticket, already formatted as a price.
+#: src/WooCommerce.php
+msgid "Save %s per ticket with a membership."
+msgstr "Spar %s pr. billet med et medlemskab."
+
+#: src/WooCommerce.php
+msgid "Single ticket without a membership."
+msgstr "Enkeltbillet uden medlemskab."

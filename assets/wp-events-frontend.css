@@ -1665,26 +1665,229 @@ i.icon-location:before {
     color: #fff;
 }
 
-.wp-events-ticket-price,
-.wp-events-member-price {
-    margin: 6px 0;
+/* === COMPONENT: Ticket price card === */
+
+.wp-events-ticket-section {
+    margin: 1.5rem 0;
 }
 
-.wp-events-member-price-actions {
+.wp-events-ticket-section__availability,
+.wp-events-ticket-section__notice {
+    margin: 0 0 1rem;
+}
+
+.wp-events-price-card {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: center;
-    margin: 0.5rem 0 0;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin: 0 0 1rem;
+    padding: 1.5rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    color: var(--wp--preset--color--primary-txt-color, #1c1b1b);
+    font-family: var(--wp--preset--font-family--body-font, Raleway, sans-serif);
 }
 
-.wp-events-member-price-actions .button,
+.wp-events-price-card__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.wp-events-price-card__title {
+    margin: 0;
+    font-family: var(--wp--preset--font-family--heading-font, Oswald, sans-serif);
+    font-size: var(--wp--preset--font-size--x-large, 2rem);
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.wp-events-price-card__name {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.wp-events-price-card__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+}
+
+.wp-events-price-card__columns--single {
+    grid-template-columns: 1fr;
+}
+
+.wp-events-price-card__column {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+}
+
+.wp-events-price-card__column--member {
+    background: #fdf8f8;
+    background: color-mix(in srgb, var(--wp--preset--color--primary-color, #8c0007) 8%, #fff);
+    border-color: color-mix(in srgb, var(--wp--preset--color--primary-color, #8c0007) 30%, #e5e5e5);
+}
+
+.wp-events-price-card__label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.wp-events-price-card__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.33;
+    text-transform: uppercase;
+}
+
+.wp-events-price-card__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.33;
+}
+
+.wp-events-price-card__amount {
+    margin: 0.375rem 0 0;
+    font-family: var(--wp--preset--font-family--heading-font, Oswald, sans-serif);
+    font-size: var(--wp--preset--font-size--x-large, 2rem);
+    font-weight: 600;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
+
+.wp-events-price-card__amount .woocommerce-Price-amount,
+.wp-events-price-card__amount .woocommerce-Price-amount bdi {
+    font: inherit;
+    color: inherit;
+}
+
+.wp-events-price-card__note,
+.wp-events-price-card__soldout,
+.wp-events-member-price-note {
+    margin: 0.375rem 0 0;
+    line-height: 1.43;
+}
+
+.wp-events-price-card__note .woocommerce-Price-amount {
+    font-size: inherit;
+    font-weight: 700;
+}
+
+.wp-events-price-card__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.wp-events-price-card__button,
+.wp-events-price-card__login {
+    box-sizing: border-box;
+    font-family: inherit;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.wp-events-price-card a.wp-events-price-card__button,
+.wp-events-price-card a.wp-events-price-card__login {
+    height: auto;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.wp-events-price-card__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border: 0;
+    border-radius: 4px;
+    transition: background-color 120ms ease-out;
+}
+
+.wp-events-price-card__button--member {
+    background: var(--wp--preset--color--primary-color, #8c0007);
+    color: var(--wp--preset--color--secondary-txt-color, #fff);
+}
+
+.wp-events-price-card__button--member:hover,
+.wp-events-price-card__button--member:focus-visible {
+    background: var(--wp--preset--color--primary-footer-color, #690004);
+    color: var(--wp--preset--color--secondary-txt-color, #fff);
+}
+
+.wp-events-price-card__button--buy {
+    background: var(--wp--preset--color--alternativ-blue-color, #2b6cb0);
+    color: var(--wp--preset--color--secondary-txt-color, #fff);
+}
+
+.wp-events-price-card__button--buy:hover,
+.wp-events-price-card__button--buy:focus-visible {
+    background: color-mix(in srgb, var(--wp--preset--color--alternativ-blue-color, #2b6cb0) 82%, #000);
+    color: var(--wp--preset--color--secondary-txt-color, #fff);
+}
+
+.wp-events-price-card__login {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.25rem;
+    border: 0;
+    background: transparent;
+    font-size: var(--wp--preset--font-size--small, 0.875rem);
+}
+
+.wp-events-price-card__button:focus-visible,
+.wp-events-price-card__login:focus-visible {
+    outline: 2px solid var(--wp--preset--color--primary-color, #8c0007);
+    outline-offset: 2px;
+}
+
+.wp-events-price-card__soldout {
+    margin: 0;
+}
+
+@media (max-width: 40rem) {
+    .wp-events-price-card__header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .wp-events-price-card__columns {
+        grid-template-columns: 1fr;
+    }
+}
+
 .wp-events-login-dialog__actions .button {
     display: inline-block;
     padding: 0.6rem 1rem;
-    border: 1px solid var(--wpevents-color-primary, var(--primary-color, #007cba));
+    border: 1px solid var(--wpevents-color-primary, var(--wp--preset--color--primary-color, #007cba));
     border-radius: 3px;
-    background: var(--wpevents-color-primary, var(--primary-color, #007cba));
+    background: var(--wpevents-color-primary, var(--wp--preset--color--primary-color, #007cba));
     color: #fff;
     font-weight: 700;
     line-height: 1.2;
@@ -1692,17 +1895,11 @@ i.icon-location:before {
     cursor: pointer;
 }
 
-.wp-events-member-price-actions .button:hover,
-.wp-events-member-price-actions .button:focus-visible,
 .wp-events-login-dialog__actions .button:hover,
 .wp-events-login-dialog__actions .button:focus-visible {
-    background: var(--wpevents-color-accent, #005a87);
-    border-color: var(--wpevents-color-accent, #005a87);
+    background: var(--wpevents-color-accent, var(--wp--preset--color--primary-footer-color, #005a87));
+    border-color: var(--wpevents-color-accent, var(--wp--preset--color--primary-footer-color, #005a87));
     color: #fff;
-}
-
-.wp-events-member-price-note {
-    font-size: 0.95rem;
 }
 
 .wp-events-login-dialog {
@@ -1785,7 +1982,7 @@ i.icon-location:before {
 .wp-events-login-dialog button:focus-visible,
 .wp-events-login-dialog a:focus-visible,
 .wp-events-login-dialog input:focus-visible,
-.wp-events-member-price-actions .button:focus-visible {
-    outline: 2px solid var(--wpevents-color-primary, #007cba);
+.wp-events-login-dialog__actions .button:focus-visible {
+    outline: 2px solid var(--wpevents-color-primary, var(--wp--preset--color--primary-color, #007cba));
     outline-offset: 2px;
 }

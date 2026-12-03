@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="da"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forslag 2: Prissammenligning</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  globalThis.tailwind = globalThis.tailwind || {};
+  globalThis.tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          'brand-crimson': '#8C0007',
+          'brand-crimson-hover': '#690004',
+          'brand-blue': '#2B6CB0',
+          'brand-blue-hover': '#1E4E8C',
+          'surface-page': '#F4F4F4',
+          'surface-card': '#FFFFFF',
+          'input-background': '#F9F9F9',
+          'surface-tint': '#FDF8F8',
+          'border-subtle': '#E5E5E5',
+          'ink-primary': '#1C1B1B',
+          'ink-secondary': '#5A403D',
+          'light-primary': '#620003',
+          'light-on-primary': '#FFFFFF',
+          'light-primary-container': '#8C0007',
+          'light-on-primary-container': '#FFFFFF',
+          'light-secondary': '#99443B',
+          'light-on-secondary': '#FFFFFF',
+          'light-secondary-container': '#FD9387',
+          'light-on-secondary-container': '#762A23',
+          'light-tertiary': '#002378',
+          'light-on-tertiary': '#FFFFFF',
+          'light-tertiary-container': '#0036AB',
+          'light-on-tertiary-container': '#FFFFFF',
+          'light-error': '#BA1A1A',
+          'light-on-error': '#FFFFFF',
+          'light-error-container': '#FFDAD6',
+          'light-on-error-container': '#93000A',
+          'light-background': '#F4F4F4',
+          'light-on-background': '#1C1B1B',
+          'light-surface': '#FFFFFF',
+          'light-surface-dim': '#E5E5E5',
+          'light-surface-bright': '#FFFFFF',
+          'light-surface-container-lowest': '#FFFFFF',
+          'light-surface-container-low': '#F9F9F9',
+          'light-surface-container': '#F4F4F4',
+          'light-surface-container-high': '#FDF8F8',
+          'light-surface-container-highest': '#FFDAD6',
+          'light-on-surface': '#1C1B1B',
+          'light-surface-variant': '#FDF8F8',
+          'light-on-surface-variant': '#5A403D',
+          'light-outline': '#8E706C',
+          'light-outline-variant': '#E5E5E5',
+          'light-inverse-surface': '#422A28',
+          'light-inverse-on-surface': '#FFEDEA',
+          'light-inverse-primary': '#FFB4AA',
+          'light-shadow': '#000000',
+          'light-scrim': '#000000',
+          'dark-primary': '#FFB4AA',
+          'dark-on-primary': '#690004',
+          'dark-primary-container': '#8C0007',
+          'dark-on-primary-container': '#FFFFFF',
+          'dark-secondary': '#FFB4AA',
+          'dark-on-secondary': '#5D1712',
+          'dark-secondary-container': '#7B2D26',
+          'dark-on-secondary-container': '#FFDAD5',
+          'dark-tertiary': '#B7C4FF',
+          'dark-on-tertiary': '#002681',
+          'dark-tertiary-container': '#0036AB',
+          'dark-on-tertiary-container': '#DCE1FF',
+          'dark-error': '#FFB4AB',
+          'dark-on-error': '#690005',
+          'dark-error-container': '#93000A',
+          'dark-on-error-container': '#FFDAD6',
+          'dark-background': '#210E0C',
+          'dark-on-background': '#FFDAD6',
+          'dark-surface': '#210E0C',
+          'dark-surface-dim': '#210E0C',
+          'dark-surface-bright': '#4B3330',
+          'dark-surface-container-lowest': '#1B0907',
+          'dark-surface-container-low': '#2A1614',
+          'dark-surface-container': '#2F1A18',
+          'dark-surface-container-high': '#3B2422',
+          'dark-surface-container-highest': '#472F2C',
+          'dark-on-surface': '#FFDAD6',
+          'dark-surface-variant': '#5A403D',
+          'dark-on-surface-variant': '#E2BEB9',
+          'dark-outline': '#AA8985',
+          'dark-outline-variant': '#5A403D',
+          'dark-inverse-surface': '#FFDAD6',
+          'dark-inverse-on-surface': '#422A28',
+          'dark-inverse-primary': '#B52620',
+          'dark-shadow': '#000000',
+          'dark-scrim': '#000000',
+        },
+        borderRadius: {
+          'sm': '4px',
+          'DEFAULT': '6px',
+          'md': '8px',
+          'lg': '12px',
+          'full': '9999px',
+        },
+        spacing: {
+          'gutter-xs': '4px',
+          'gutter-sm': '8px',
+          'gutter-md': '16px',
+          'gutter-lg': '24px',
+          'gutter-xl': '32px',
+          'section': '40px',
+          'page-margin': '64px',
+        },
+        fontFamily: {
+          'headline': ['"Oswald"', 'sans-serif'],
+          'title': ['"Raleway"', 'sans-serif'],
+          'body': ['"Raleway"', 'sans-serif'],
+          'label': ['"Raleway"', 'sans-serif'],
+        },
+        fontSize: {
+          'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '600' }],
+          'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+          'title-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+          'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+          'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+          'label-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.2px', fontWeight: '700' }],
+          'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+          'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        },
+        transitionDuration: {
+          'state-change': '120ms',
+          'surface-enter': '200ms',
+          'surface-exit': '150ms',
+        },
+        transitionDelay: {
+          'state-change': '0ms',
+          'surface-enter': '0ms',
+          'surface-exit': '0ms',
+        },
+        transitionTimingFunction: {
+          'state-change': 'ease-out',
+          'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        },
+      },
+    },
+  };
+  if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&amp;family=Raleway:wght@400;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; vertical-align: middle; }</style>
+  </head>
+  <body class="m-0 p-0 bg-transparent font-body antialiased">
+    <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-card border border-border-subtle rounded-md p-6 flex flex-col gap-5">
+      <header class="pb-3 border-b border-border-subtle flex items-baseline justify-between gap-4">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-ink-primary">Få billetter</h2>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-ink-secondary">Byfest Spisebillet</span>
+      </header>
+  
+      <div class="grid grid-cols-2 gap-4">
+        <!-- Medlemspris kolonne -->
+        <div class="bg-surface-tint border border-brand-crimson/30 rounded p-4 flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-brand-crimson uppercase">Medlemspris</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-brand-crimson text-light-on-primary font-label text-label-sm">
+                -74%
+              </span>
+            </div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-ink-primary tabular-nums">50,00 kr.</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink-secondary">Spar 145,00 kr. pr. billet med et medlemskab.</p>
+          </div>
+  
+          <button type="button" class="w-full inline-flex items-center justify-center bg-brand-crimson hover:bg-brand-crimson-hover text-light-on-primary rounded-sm px-4 py-2.5 font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-crimson">
+            <span data-design-text-token="label-md">Bliv medlem</span>
+          </button>
+        </div>
+  
+        <!-- Normalpris kolonne -->
+        <div class="bg-input-background border border-border-subtle rounded p-4 flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink-secondary uppercase">Normalpris</span>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-ink-primary tabular-nums">195,00 kr.</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink-secondary">Enkeltbillet uden medlemskab.</p>
+          </div>
+  
+          <button type="button" class="w-full inline-flex items-center justify-center bg-brand-blue hover:bg-brand-blue-hover text-light-on-primary rounded-sm px-4 py-2.5 font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue">
+            <span data-design-text-token="label-md">Køb billet</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  
+  
+  </body></html>
