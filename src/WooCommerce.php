@@ -544,11 +544,12 @@ class WooCommerce {
 			$remaining = max( 0, (int) $capacity - $sold );
 		}
 
-		$button_html  = '<div class="wp-events-ticket-section" style="margin: 30px 0; padding: 20px; background: #f7f7f7; border-radius: 5px;">';
-		$button_html .= '<h3>' . esc_html__( 'Get Tickets', 'wp-events' ) . '</h3>';
+		self::enqueue_ticket_styles();
+
+		$button_html = '<div class="wp-events-ticket-section">';
 
 		if ( null !== $remaining ) {
-			$button_html .= '<p>';
+			$button_html .= '<p class="wp-events-ticket-section__availability has-small-font-size">';
 			$button_html .= sprintf(
 				esc_html__( 'Available: %d / %d tickets', 'wp-events' ),
 				$remaining,
@@ -557,13 +558,11 @@ class WooCommerce {
 			$button_html .= '</p>';
 
 			if ( $remaining <= 0 ) {
-				$button_html .= '<p><strong>' . esc_html__( 'Sorry, this event is sold out.', 'wp-events' ) . '</strong></p>';
+				$button_html .= '<p class="wp-events-ticket-section__notice"><strong>' . esc_html__( 'Sorry, this event is sold out.', 'wp-events' ) . '</strong></p>';
 				$button_html .= '</div>';
 				return $content . $button_html;
 			}
 		}
-
-		$button_html .= '<ul class="wp-events-ticket-types" style="list-style: none; padding: 0; margin: 0;">';
 
 		$has_purchasable = false;
 		foreach ( $product_ids as $product_id ) {
@@ -572,35 +571,15 @@ class WooCommerce {
 				continue;
 			}
 
-			$is_purchasable = $product->is_purchasable() && $product->is_in_stock();
-			$button_html   .= '<li class="wp-events-ticket-type" style="margin: 0 0 16px; padding: 12px 0; border-top: 1px solid #e2e2e2;">';
-			$button_html   .= '<strong>' . esc_html( $product->get_name() ) . '</strong>';
-			$button_html   .= self::render_ticket_price_html( $event_id, $product );
-
-			if ( ! $is_purchasable ) {
-				$button_html .= '<p><em>' . esc_html__( 'This ticket type is sold out.', 'wp-events' ) . '</em></p>';
-			} else {
+			if ( $product->is_purchasable() && $product->is_in_stock() ) {
 				$has_purchasable = true;
-				$add_to_cart_url = add_query_arg(
-					array(
-						'add-to-cart'       => $product_id,
-						'wpevents_event_id' => $event_id,
-					),
-					wc_get_cart_url()
-				);
-
-				$button_html .= '<a href="' . esc_url( $add_to_cart_url ) . '" class="button wp-events-buy-ticket" style="display: inline-block; padding: 12px 24px; background: #0073aa; color: white; text-decoration: none; border-radius: 3px; font-weight: bold;">';
-				$button_html .= esc_html__( 'Buy Ticket', 'wp-events' );
-				$button_html .= '</a>';
 			}
 
-			$button_html .= '</li>';
+			$button_html .= self::render_ticket_price_html( $event_id, $product );
 		}
 
-		$button_html .= '</ul>';
-
 		if ( ! $has_purchasable ) {
-			$button_html .= '<p><strong>' . esc_html__( 'Sorry, no ticket types are currently available.', 'wp-events' ) . '</strong></p>';
+			$button_html .= '<p class="wp-events-ticket-section__notice"><strong>' . esc_html__( 'Sorry, no ticket types are currently available.', 'wp-events' ) . '</strong></p>';
 		}
 
 		$button_html .= '</div>';
@@ -609,40 +588,196 @@ class WooCommerce {
 	}
 
 	/**
-	 * Catalog and member price markup for one ticket type.
+	 * Price comparison card for one ticket type.
+	 *
+	 * Visitors who do not qualify see the member price beside the regular
+	 * price. Qualifying members buy from the member column.
 	 *
 	 * @param int         $event_id Event post ID.
 	 * @param \WC_Product $product  Ticket product.
 	 * @return string
 	 */
 	protected static function render_ticket_price_html( $event_id, $product ) {
-		$catalog_html   = $product->get_price_html();
+		self::enqueue_ticket_styles();
+
 		$catalog_amount = self::get_catalog_price_amount( $product );
 		$member_price   = self::get_applicable_member_price( $event_id, $product->get_id(), $catalog_amount );
 		$qualified      = self::user_qualifies_for_member_price( get_current_user_id(), $event_id, $product->get_id() );
+		$purchasable    = $product->is_purchasable() && $product->is_in_stock();
+		$catalog_html   = self::format_ticket_amount( $product, $catalog_amount );
+		$has_member     = null !== $member_price;
+
 		$member_html = '';
-		if ( null !== $member_price ) {
-			$member_html = function_exists( 'wc_price' ) ? wc_price( $member_price ) : esc_html( (string) $member_price );
+		$saving_html = '';
+		$discount    = 0;
+		if ( $has_member ) {
+			$member_amount = (float) $member_price;
+			$member_html   = self::format_ticket_amount( $product, $member_amount );
+			$saving_html   = self::format_ticket_amount( $product, max( 0, $catalog_amount - $member_amount ) );
+			if ( $catalog_amount > 0 ) {
+				$discount = (int) round( ( ( $catalog_amount - $member_amount ) / $catalog_amount ) * 100 );
+			}
 		}
 
-		$html  = '<p class="wp-events-ticket-price"><strong>' . esc_html__( 'Price:', 'wp-events' ) . '</strong> ';
-		if ( $qualified && $member_html ) {
-			$html .= '<del>' . $catalog_html . '</del> ' . $member_html;
-		} else {
-			$html .= $catalog_html;
-		}
-		$html .= '</p>';
-
-		if ( null === $member_price || $qualified ) {
-			return $html;
+		$buy_html = '';
+		if ( $purchasable ) {
+			$buy_html = self::render_buy_ticket_link( $event_id, $product );
 		}
 
-		$html .= '<p class="wp-events-member-price">';
-		$html .= '<strong>' . esc_html__( 'Member price:', 'wp-events' ) . '</strong> ' . $member_html;
-		$html .= '</p>';
-		$html .= self::render_member_price_actions();
+		$columns_class = 'wp-events-price-card__columns';
+		if ( ! $has_member ) {
+			$columns_class .= ' wp-events-price-card__columns--single';
+		}
+
+		$html  = '<article class="wp-events-price-card has-primary-bg-color-background-color has-background">';
+		$html .= '<header class="wp-events-price-card__header">';
+		$html .= '<h2 class="wp-events-price-card__title has-heading-font-font-family has-x-large-font-size has-primary-txt-color-color has-text-color">' . esc_html__( 'Get Tickets', 'wp-events' ) . '</h2>';
+		$html .= '<span class="wp-events-price-card__name has-body-font-font-family has-normal-font-size">' . esc_html( $product->get_name() ) . '</span>';
+		$html .= '</header>';
+		$html .= '<div class="' . esc_attr( $columns_class ) . '">';
+
+		if ( $has_member ) {
+			$member_action = '';
+			if ( $purchasable && $qualified ) {
+				$member_action = $buy_html;
+			} elseif ( ! $qualified ) {
+				$member_action = self::render_member_price_actions();
+			}
+
+			$html .= self::render_price_column(
+				array(
+					'modifier' => 'member',
+					'label'    => __( 'Member price', 'wp-events' ),
+					'amount'   => $member_html,
+					'note'     => sprintf(
+						/* translators: %s: amount saved per ticket, already formatted as a price. */
+						__( 'Save %s per ticket with a membership.', 'wp-events' ),
+						$saving_html
+					),
+					'discount' => $discount,
+					'action'   => $member_action,
+				)
+			);
+		}
+
+		$regular_action = '';
+		if ( $purchasable && ( ! $has_member || ! $qualified ) ) {
+			$regular_action = $buy_html;
+		}
+
+		$html .= self::render_price_column(
+			array(
+				'modifier' => 'regular',
+				'label'    => $has_member ? __( 'Regular price', 'wp-events' ) : '',
+				'amount'   => $catalog_html,
+				'note'     => $has_member ? __( 'Single ticket without a membership.', 'wp-events' ) : '',
+				'discount' => 0,
+				'action'   => $regular_action,
+			)
+		);
+
+		$html .= '</div>';
+
+		if ( ! $purchasable ) {
+			$html .= '<p class="wp-events-price-card__soldout"><em>' . esc_html__( 'This ticket type is sold out.', 'wp-events' ) . '</em></p>';
+		}
+
+		$html .= '</article>';
 
 		return $html;
+	}
+
+	/**
+	 * One column in the ticket price comparison.
+	 *
+	 * @param array{modifier:string,label:string,amount:string,note:string,discount:int,action:string} $column Column data.
+	 * @return string
+	 */
+	protected static function render_price_column( $column ) {
+		$is_member = 'member' === $column['modifier'];
+		$classes   = 'wp-events-price-card__column wp-events-price-card__column--' . $column['modifier'];
+		if ( ! $is_member ) {
+			$classes .= ' has-contrast-bg-color-background-color has-background';
+		}
+
+		$label_class = 'wp-events-price-card__label has-body-font-font-family';
+		if ( $is_member ) {
+			$label_class .= ' has-primary-color-color has-text-color';
+		}
+
+		$html  = '<div class="' . esc_attr( $classes ) . '">';
+		$html .= '<div class="wp-events-price-card__details">';
+		if ( '' !== $column['label'] || $column['discount'] >= 1 ) {
+			$html .= '<div class="wp-events-price-card__label-row">';
+			if ( '' !== $column['label'] ) {
+				$html .= '<span class="' . esc_attr( $label_class ) . '">' . esc_html( $column['label'] ) . '</span>';
+			}
+			if ( $column['discount'] >= 1 ) {
+				$html .= '<span class="wp-events-price-card__badge has-primary-color-background-color has-background has-secondary-txt-color-color has-text-color">';
+				$html .= esc_html( sprintf( '-%d%%', (int) $column['discount'] ) );
+				$html .= '</span>';
+			}
+			$html .= '</div>';
+		}
+		$html .= '<p class="wp-events-price-card__amount has-heading-font-font-family has-x-large-font-size has-primary-txt-color-color has-text-color">' . wp_kses_post( $column['amount'] ) . '</p>';
+		if ( '' !== $column['note'] ) {
+			$html .= '<p class="wp-events-price-card__note has-body-font-font-family has-small-font-size">' . wp_kses_post( $column['note'] ) . '</p>';
+		}
+		$html .= '</div>';
+
+		if ( '' !== $column['action'] ) {
+			$html .= '<div class="wp-events-price-card__actions">' . $column['action'] . '</div>';
+		}
+
+		$html .= '</div>';
+
+		return $html;
+	}
+
+	/**
+	 * Format a ticket amount the way WooCommerce shows store prices.
+	 *
+	 * @param \WC_Product $product Product instance.
+	 * @param float       $amount  Raw amount.
+	 * @return string
+	 */
+	protected static function format_ticket_amount( $product, $amount ) {
+		$amount = (float) $amount;
+		if ( function_exists( 'wc_get_price_to_display' ) ) {
+			$amount = (float) wc_get_price_to_display(
+				$product,
+				array(
+					'price' => $amount,
+				)
+			);
+		}
+
+		if ( function_exists( 'wc_price' ) ) {
+			return wc_price( $amount );
+		}
+
+		return esc_html( (string) $amount );
+	}
+
+	/**
+	 * Add-to-cart link for one ticket type.
+	 *
+	 * @param int         $event_id Event post ID.
+	 * @param \WC_Product $product  Ticket product.
+	 * @return string
+	 */
+	protected static function render_buy_ticket_link( $event_id, $product ) {
+		$url = add_query_arg(
+			array(
+				'add-to-cart'       => $product->get_id(),
+				'wpevents_event_id' => $event_id,
+			),
+			wc_get_cart_url()
+		);
+
+		return '<a class="wp-events-price-card__button wp-events-price-card__button--buy wp-events-buy-ticket has-small-font-size" href="' . esc_url( $url ) . '">'
+			. esc_html__( 'Buy Ticket', 'wp-events' )
+			. '</a>';
 	}
 
 	/**
@@ -656,31 +791,30 @@ class WooCommerce {
 	protected static function render_member_price_actions() {
 		self::enqueue_ticket_styles();
 
-		$actions        = array();
 		$membership_url = Admin\Settings::membership_url();
+		$html           = '';
+
+		if ( '' !== $membership_url ) {
+			$html .= '<a class="wp-events-price-card__button wp-events-price-card__button--member wp-events-become-member has-small-font-size" href="' . esc_url( $membership_url ) . '">'
+				. esc_html__( 'Become a member', 'wp-events' )
+				. '</a>';
+		}
 
 		if ( ! is_user_logged_in() ) {
 			self::flag_member_login_dialog();
-			$actions[] = '<button class="button wp-events-member-login" type="button" data-wpevents-open-login="true" aria-haspopup="dialog" aria-controls="wp-events-login-dialog">'
+			$login_class = '' === $membership_url
+				? 'wp-events-price-card__button wp-events-price-card__button--member wp-events-member-login has-small-font-size'
+				: 'wp-events-price-card__login wp-events-member-login has-primary-color-color has-text-color has-small-font-size';
+			$html       .= '<button class="' . esc_attr( $login_class ) . '" type="button" data-wpevents-open-login="true" aria-haspopup="dialog" aria-controls="wp-events-login-dialog">'
 				. esc_html__( 'Log in to get the member price', 'wp-events' )
 				. '</button>';
-		}
-
-		if ( '' !== $membership_url ) {
-			$actions[] = '<a class="button wp-events-become-member" href="' . esc_url( $membership_url ) . '">'
-				. esc_html__( 'Become a member', 'wp-events' )
-				. '</a>';
-		} elseif ( is_user_logged_in() ) {
-			$actions[] = '<span class="wp-events-member-price-note">'
+		} elseif ( '' === $membership_url ) {
+			$html .= '<p class="wp-events-member-price-note has-small-font-size">'
 				. esc_html__( 'An active membership is required for the member price.', 'wp-events' )
-				. '</span>';
+				. '</p>';
 		}
 
-		if ( empty( $actions ) ) {
-			return '';
-		}
-
-		return '<p class="wp-events-member-price-actions">' . implode( '', $actions ) . '</p>';
+		return $html;
 	}
 
 	/**
