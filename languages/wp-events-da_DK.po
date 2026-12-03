@@ -1088,7 +1088,7 @@ msgstr "Oplysninger om sted"
 msgid "Telefon:"
 msgstr "Telefon:"
 
-#: templates/single-event.php:150
+#: templates/single-event.php:160
 msgid "Categories:"
 msgstr "Kategorier:"
 
