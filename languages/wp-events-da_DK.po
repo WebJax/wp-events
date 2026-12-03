@@ -1092,20 +1092,20 @@ msgstr "Telefon:"
 msgid "Categories"
 msgstr "Kategorier"
 
-#: templates/single-event.php:163
-msgid "Tags:"
-msgstr "Tags:"
+#: templates/single-event.php:173
+msgid "Tags"
+msgstr "Tags"
 
-#: templates/single-event.php:192
-msgid "Forrige Event:"
-msgstr "Forrige event:"
+#: templates/single-event.php:203
+msgid "Previous Event"
+msgstr "Forrige event"
 
-#: templates/single-event.php:201
-msgid "Næste Event:"
-msgstr "Næste event:"
+#: templates/single-event.php:212
+msgid "Next Event"
+msgstr "Næste event"
 
-#: templates/single-event.php:210
-msgid "← Tilbage til alle events"
+#: templates/single-event.php:221
+msgid "← Back to all events"
 msgstr "← Tilbage til alle events"
 
 #. translators: %s: event category name
