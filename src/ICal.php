@@ -233,7 +233,7 @@ class ICal {
 			get_permalink( $event_id )
 		);
 
-		echo '<div class="wp-events-ical-button wp-block-button">';
+		echo '<div class="wp-events-ical-button wp-block-button is-style-outline">';
 		echo '<a href="' . esc_url( $ical_url ) . '" class="wp-events-add-to-calendar wp-block-button__link wp-element-button">';
 		echo '<span class="icon-calendar-check-o" aria-hidden="true"></span>';
 		echo esc_html__( 'Add to Calendar', 'wp-events' );
