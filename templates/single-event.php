@@ -123,9 +123,9 @@ get_header(); ?>
                                         <?php endif; ?>
 
                                         <?php if ( $directions_url ) : ?>
-                                            <div class="venue-directions wp-block-button">
+                                            <div class="venue-directions wp-block-button is-style-outline">
                                                 <a href="<?php echo esc_url( $directions_url ); ?>" target="_blank" rel="noopener noreferrer" class="wp-block-button__link wp-element-button">
-                                                    <?php esc_html_e( 'Get directions', 'wp-events' ); ?>
+                                                    <span class="icon-location"></span><?php esc_html_e( 'Get directions', 'wp-events' ); ?>
                                                 </a>
                                             </div>
                                         <?php endif; ?>
