@@ -634,6 +634,7 @@
 /* Single Event Page Styles */
 .event-featured-image {
     margin-bottom: 1.5rem;
+    overflow: hidden;
 }
 
 .event-featured-image img {
@@ -1002,11 +1003,15 @@ i.icon-location:before {
 }
 
 @media (max-width: 480px) {
+	.event-featured-image {
+		overflow: hidden;
+	}
+	
     .event-featured-image img {
         width: 250vw;
         max-width: 300vw;
         margin-left: -75vw;
-        margin-top: 40px;
+        margin-top: 0;
         height: auto;
         object-fit: cover;
     }

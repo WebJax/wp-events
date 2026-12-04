@@ -901,7 +901,7 @@ msgstr "Opret nyt produkt"
 
 #: src/WooCommerce.php:321
 msgid "Get Tickets"
-msgstr "Få billetter"
+msgstr "Køb billetter"
 
 #: src/WooCommerce.php:327
 #, php-format
