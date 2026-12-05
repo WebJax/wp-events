@@ -614,16 +614,17 @@
     margin: 0 0.25rem;
     padding: 0.5rem 1rem;
     text-decoration: none;
-    border: 1px solid #ddd;
+    border: 1px solid var(--wpevents-color-primary, var(--wp--preset--color--primary-color, #007cba));
     border-radius: 4px;
     transition: all 0.3s ease;
+    line-height: normal;
 }
 
 .wp-events-pagination .page-numbers:hover,
 .wp-events-pagination .page-numbers.current {
-    background: var(--wpevents-color-primary, var(--wp--preset--color--primary, #007cba));
+    background: var(--wpevents-color-primary, var(--wp--preset--color--primary-color, #007cba));
     color: white;
-    border-color: var(--wpevents-color-primary, var(--wp--preset--color--primary, #007cba));
+    border-color: var(--wpevents-color-primary, var(--wp--preset--color--primary-color, #007cba));
 }
 
 .wp-events-pagination .page-numbers.prev,
@@ -1173,6 +1174,27 @@ i.icon-location:before {
 /* ============================================
    NEW TEMPLATE VARIATIONS STYLES
    ============================================ */
+/* Grid View Styles */
+.events-grid-3col .event-image {
+    aspect-ratio: 5/4;
+}
+
+.event-card-grid .event-content {
+    padding-inline: 1rem;
+    display: flex;
+    gap: 1rem;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.event-card-grid .event-categories, .event-card-grid .event-tags {
+    text-align: left;
+}
+
+.events-grid-3col .event-categories, .events-grid-3col .event-tags {
+    text-align: center;
+}
+
 
 /* List View Styles */
 .wp-events-list-view .events-list-container {
@@ -1314,6 +1336,8 @@ i.icon-location:before {
     font-size: 0.9rem;
     transition: background 0.2s;
     align-self: flex-start;
+    transform: none;
+    position: initial;
 }
 
 .event-card-list .event-read-more:hover {
@@ -1349,12 +1373,12 @@ i.icon-location:before {
     background: white;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .event-card-compact {
     border-bottom: 1px solid #e1e5e9;
     transition: background-color 0.2s;
+    margin: 5px 20px;
 }
 
 .event-card-compact:last-child {
@@ -1379,6 +1403,7 @@ i.icon-location:before {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 5px;
     background: var(--wpevents-color-primary, var(--primary-color, var(--wp--preset--color--primary, #007cba)));
     color: white;
     padding: 10px;
@@ -1448,7 +1473,7 @@ i.icon-location:before {
     display: inline;
     background: #f0f0f0;
     color: #555;
-    padding: 3px 10px;
+    padding: 8px 10px;
     border-radius: 12px;
     font-size: 0.75rem;
     font-weight: 600;
