@@ -19,7 +19,36 @@ class Columns {
 		add_filter( 'manage_event_posts_columns', array( __CLASS__, 'columns' ) );
 		add_action( 'manage_event_posts_custom_column', array( __CLASS__, 'column_content' ), 10, 2 );
 		add_filter( 'manage_edit-event_sortable_columns', array( __CLASS__, 'sortable_columns' ) );
+		add_action( 'load-edit.php', array( __CLASS__, 'default_admin_sort' ) );
 		add_action( 'pre_get_posts', array( __CLASS__, 'sort_by_meta' ) );
+	}
+
+	/**
+	 * Open the event list sorted by start date, furthest ahead first.
+	 *
+	 * @return void
+	 */
+	public static function default_admin_sort() {
+		if ( ! isset( $_GET['post_type'] ) || 'event' !== $_GET['post_type'] ) {
+			return;
+		}
+		if ( isset( $_GET['orderby'] ) ) {
+			return;
+		}
+
+		$args = array();
+		foreach ( wp_unslash( $_GET ) as $key => $value ) {
+			if ( ! is_string( $value ) ) {
+				continue;
+			}
+			$args[ sanitize_key( $key ) ] = sanitize_text_field( $value );
+		}
+		$args['post_type'] = 'event';
+		$args['orderby']   = 'event_start';
+		$args['order']     = 'desc';
+
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'edit.php' ) ) );
+		exit;
 	}
 
 	/**
@@ -33,7 +62,7 @@ class Columns {
 		foreach ( $cols as $key => $label ) {
 			$new[ $key ] = $label;
 			if ( 'title' === $key ) {
-				$new['event_start']     = __( 'Date', 'wp-events' );
+				$new['event_start']     = __( 'Event Start', 'wp-events' );
 				$new['event_venue']     = __( 'Venue', 'wp-events' );
 				$new['event_organizer'] = __( 'Organizer', 'wp-events' );
 			}
@@ -78,7 +107,7 @@ class Columns {
 	 * @return array
 	 */
 	public static function sortable_columns( $cols ) {
-		$cols['event_start'] = 'event_start';
+		$cols['event_start'] = array( 'event_start', true );
 		return $cols;
 	}
 
@@ -94,7 +123,13 @@ class Columns {
 		if ( $query->get( 'post_type' ) !== 'event' ) {
 			return;
 		}
-		if ( $query->get( 'orderby' ) === 'event_start' ) {
+		$orderby = $query->get( 'orderby' );
+		if ( ! $orderby ) {
+			$orderby = 'event_start';
+			$query->set( 'order', 'DESC' );
+		}
+
+		if ( 'event_start' === $orderby ) {
 			$query->set( 'meta_key', 'event_start' );
 			$query->set( 'orderby', 'meta_value' );
 		}

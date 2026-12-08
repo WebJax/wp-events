@@ -26,6 +26,8 @@ class PostTypes {
 					'name'          => __( 'Events', 'wp-events' ),
 					'singular_name' => __( 'Event', 'wp-events' ),
 					'menu_name'     => __( 'WP Events', 'wp-events' ),
+					'add_new'       => __( 'Tilføj Event', 'wp-events' ),
+					'add_new_item'  => __( 'Tilføj Event', 'wp-events' ),
 				),
 				'public'          => true,
 				'show_in_rest'    => true,
