@@ -69,16 +69,83 @@ class QueryFilters {
 	}
 
 	/**
-	 * Upcoming-from-now meta clause using CHAR comparison on ISO 8601 values.
+	 * Local midnight today as ISO 8601.
+	 *
+	 * @return string
+	 */
+	public static function today_start_iso() {
+		$today = wp_date( 'Y-m-d', time(), wp_timezone() );
+		return self::local_to_iso( $today . ' 00:00:00' );
+	}
+
+	/**
+	 * Upcoming meta clause: starts today or later, or is still running.
+	 *
+	 * A multi-day event whose start is before today stays included while event_end
+	 * is today or later. Lists order by event_start, so those already-started events come first.
 	 *
 	 * @return array
 	 */
 	public static function upcoming_start_clause() {
+		$today = self::today_start_iso();
+
 		return array(
-			'key'     => 'event_start',
-			'value'   => self::now_iso(),
-			'compare' => '>=',
-			'type'    => 'CHAR',
+			'relation' => 'OR',
+			array(
+				'key'     => 'event_start',
+				'value'   => $today,
+				'compare' => '>=',
+				'type'    => 'CHAR',
+			),
+			array(
+				'key'     => 'event_end',
+				'value'   => $today,
+				'compare' => '>=',
+				'type'    => 'CHAR',
+			),
+		);
+	}
+
+	/**
+	 * Past meta clause: finished before today.
+	 *
+	 * Events that are still running stay out of this list. Events with no end date
+	 * are past once their start is before today.
+	 *
+	 * @return array
+	 */
+	public static function past_clause() {
+		$today = self::today_start_iso();
+
+		return array(
+			'relation' => 'OR',
+			array(
+				'relation' => 'AND',
+				array(
+					'key'     => 'event_end',
+					'value'   => $today,
+					'compare' => '<',
+					'type'    => 'CHAR',
+				),
+				array(
+					'key'     => 'event_end',
+					'value'   => '',
+					'compare' => '!=',
+				),
+			),
+			array(
+				'relation' => 'AND',
+				array(
+					'key'     => 'event_start',
+					'value'   => $today,
+					'compare' => '<',
+					'type'    => 'CHAR',
+				),
+				array(
+					'key'     => 'event_end',
+					'compare' => 'NOT EXISTS',
+				),
+			),
 		);
 	}
 
@@ -96,14 +163,19 @@ class QueryFilters {
 			return;
 		}
 
-		$timeframe = isset( $_GET['timeframe'] ) ? sanitize_text_field( wp_unslash( $_GET['timeframe'] ) ) : 'all';
-		$sort_raw  = isset( $_GET['sort'] ) ? sanitize_text_field( wp_unslash( $_GET['sort'] ) ) : 'asc';
-		$sort      = in_array( strtoupper( $sort_raw ), array( 'ASC', 'DESC' ), true ) ? strtoupper( $sort_raw ) : 'ASC';
-		$category  = isset( $_GET['event_category'] ) ? sanitize_title( wp_unslash( $_GET['event_category'] ) ) : '';
+		$allowed_timeframes = array( 'all', 'upcoming', 'past', 'today', 'this-week', 'this-month' );
+		$timeframe          = isset( $_GET['timeframe'] ) ? sanitize_text_field( wp_unslash( $_GET['timeframe'] ) ) : 'upcoming';
+		if ( ! in_array( $timeframe, $allowed_timeframes, true ) ) {
+			$timeframe = 'upcoming';
+		}
+		$category = isset( $_GET['event_category'] ) ? sanitize_title( wp_unslash( $_GET['event_category'] ) ) : '';
+
+		// Past lists read best with the most recent event first. Every other view starts at the nearest date.
+		$order = ( 'past' === $timeframe ) ? 'DESC' : 'ASC';
 
 		$query->set( 'meta_key', 'event_start' );
 		$query->set( 'orderby', 'meta_value' );
-		$query->set( 'order', $sort );
+		$query->set( 'order', $order );
 
 		$hidden = Recurrence::get_hidden_series_parent_ids();
 		if ( ! empty( $hidden ) ) {
@@ -115,25 +187,14 @@ class QueryFilters {
 		}
 
 		$meta_query = array();
-		$now        = self::now_iso();
 
 		switch ( $timeframe ) {
 			case 'upcoming':
-				$meta_query[] = array(
-					'key'     => 'event_start',
-					'value'   => $now,
-					'compare' => '>=',
-					'type'    => 'CHAR',
-				);
+				$meta_query[] = self::upcoming_start_clause();
 				break;
 
 			case 'past':
-				$meta_query[] = array(
-					'key'     => 'event_start',
-					'value'   => $now,
-					'compare' => '<',
-					'type'    => 'CHAR',
-				);
+				$meta_query[] = self::past_clause();
 				break;
 
 			case 'today':

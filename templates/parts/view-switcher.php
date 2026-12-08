@@ -38,7 +38,7 @@ if ( ! empty( $_GET ) ) {
             continue;
         }
         // Only preserve known safe parameters
-        $safe_params = array( 'event_category', 'timeframe', 'sort', 'paged' );
+        $safe_params = array( 'event_category', 'timeframe', 'paged' );
         if ( in_array( $key, $safe_params, true ) ) {
             $query_params[ sanitize_key( $key ) ] = sanitize_text_field( $value );
         }
