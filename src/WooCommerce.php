@@ -71,6 +71,7 @@ class WooCommerce {
 		// Add event ticket product type (behaves as a simple product).
 		add_filter( 'product_type_selector', array( __CLASS__, 'add_event_ticket_product_type' ) );
 		add_filter( 'woocommerce_product_class', array( __CLASS__, 'get_event_ticket_product_class' ), 10, 2 );
+		add_filter( 'woocommerce_product_data_tabs', array( __CLASS__, 'event_ticket_product_tabs' ) );
 		add_action( 'woocommerce_event_ticket_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
 		add_action( 'admin_footer', array( __CLASS__, 'enable_event_ticket_product_js' ) );
 
@@ -1479,6 +1480,21 @@ class WooCommerce {
 	}
 
 	/**
+	 * Show the inventory tab for event tickets.
+	 *
+	 * The general tab stays in the markup and is revealed with the price fields.
+	 *
+	 * @param array $tabs Product data tabs.
+	 * @return array
+	 */
+	public static function event_ticket_product_tabs( $tabs ) {
+		if ( isset( $tabs['inventory']['class'] ) && is_array( $tabs['inventory']['class'] ) ) {
+			$tabs['inventory']['class'][] = 'show_if_event_ticket';
+		}
+		return $tabs;
+	}
+
+	/**
 	 * Map the event_ticket type to a purchasable simple-product class.
 	 *
 	 * @param string $classname    Product class name.
@@ -1503,12 +1519,9 @@ class WooCommerce {
 		?>
 		<script type="text/javascript">
 		jQuery( function( $ ) {
-			$( '.product_data_tabs .general_tab' ).addClass( 'show_if_event_ticket' );
-			$( '.options_group.pricing' ).addClass( 'show_if_event_ticket' );
-			$( '.show_if_simple' ).addClass( 'show_if_event_ticket' );
-			$( '.inventory_options' ).addClass( 'show_if_event_ticket' );
-			$( '._manage_stock_field' ).addClass( 'show_if_event_ticket' );
-			$( '._sold_individually_field' ).addClass( 'show_if_event_ticket' );
+			$( '#general_product_data .options_group.pricing, #general_product_data .options_group.pricing .show_if_simple, #inventory_product_data .show_if_simple, .inventory_options, ._manage_stock_field, ._sold_individually_field' )
+				.addClass( 'show_if_event_ticket' );
+			$( '#product-type' ).trigger( 'change' );
 		} );
 		</script>
 		<?php
