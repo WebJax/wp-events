@@ -14,8 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Get current values
 $current_category = isset( $_GET['event_category'] ) ? sanitize_text_field( $_GET['event_category'] ) : '';
-$current_timeframe = isset( $_GET['timeframe'] ) ? sanitize_text_field( $_GET['timeframe'] ) : 'all';
-$current_sort = isset( $_GET['sort'] ) ? sanitize_text_field( $_GET['sort'] ) : 'asc';
+$current_timeframe = isset( $_GET['timeframe'] ) ? sanitize_text_field( $_GET['timeframe'] ) : 'upcoming';
 
 // Build base URL for form action (preserve current page context)
 $base_url = '';
@@ -67,14 +66,8 @@ if ( is_tax( 'event_category' ) ) {
                 <?php esc_html_e( 'Tidspunkt:', 'wp-events' ); ?>
             </label>
             <select id="event-timeframe-filter" name="timeframe">
-                <option value="all" <?php selected( $current_timeframe, 'all' ); ?>>
-                    <?php esc_html_e( 'Alle events', 'wp-events' ); ?>
-                </option>
                 <option value="upcoming" <?php selected( $current_timeframe, 'upcoming' ); ?>>
                     <?php esc_html_e( 'Kommende events', 'wp-events' ); ?>
-                </option>
-                <option value="past" <?php selected( $current_timeframe, 'past' ); ?>>
-                    <?php esc_html_e( 'Tidligere events', 'wp-events' ); ?>
                 </option>
                 <option value="today" <?php selected( $current_timeframe, 'today' ); ?>>
                     <?php esc_html_e( 'I dag', 'wp-events' ); ?>
@@ -85,20 +78,11 @@ if ( is_tax( 'event_category' ) ) {
                 <option value="this-month" <?php selected( $current_timeframe, 'this-month' ); ?>>
                     <?php esc_html_e( 'Denne måned', 'wp-events' ); ?>
                 </option>
-            </select>
-        </div>
-
-        <div class="filter-group">
-            <label for="event-sort-filter">
-                <i class="icon-up-dir"></i>
-                <?php esc_html_e( 'Sortering:', 'wp-events' ); ?>
-            </label>
-            <select id="event-sort-filter" name="sort">
-                <option value="asc" <?php selected( $current_sort, 'asc' ); ?>>
-                    <?php esc_html_e( 'Nærmeste først', 'wp-events' ); ?>
+                <option value="past" <?php selected( $current_timeframe, 'past' ); ?>>
+                    <?php esc_html_e( 'Tidligere events', 'wp-events' ); ?>
                 </option>
-                <option value="desc" <?php selected( $current_sort, 'desc' ); ?>>
-                    <?php esc_html_e( 'Fjerneste først', 'wp-events' ); ?>
+                <option value="all" <?php selected( $current_timeframe, 'all' ); ?>>
+                    <?php esc_html_e( 'Alle events', 'wp-events' ); ?>
                 </option>
             </select>
         </div>
