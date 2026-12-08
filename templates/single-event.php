@@ -15,41 +15,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header(); ?>
 
 <div class="wp-events-single-page">
-    <?php while ( have_posts() ) : the_post(); 
+    <?php while ( have_posts() ) : the_post();
         $event_id = get_the_ID();
-        $start_date = get_post_meta( $event_id, 'event_start', true );
-        $end_date = get_post_meta( $event_id, 'event_end', true );
-        $venue_id = get_post_meta( $event_id, 'event_venue', true );
         $organizer_ids = get_post_meta( $event_id, 'event_organizer', true );
-        
-        // Format dates
-        $formatted_start = '';
-        $formatted_end = '';
-        if ( $start_date ) {
-            $start_timestamp = strtotime( $start_date );
-            if ( $start_timestamp ) {
-                $formatted_start = wp_date( 'j. F Y \k\l. H:i', $start_timestamp );
-                
-                if ( $end_date ) {
-                    $end_timestamp = strtotime( $end_date );
-                    if ( $end_timestamp ) {
-                        // Check if start and end are on the same date
-                        $start_date_only = wp_date( 'Y-m-d', $start_timestamp );
-                        $end_date_only = wp_date( 'Y-m-d', $end_timestamp );
-                        
-                        if ( $start_date_only === $end_date_only ) {
-                            // Same day - only show end time
-                            $formatted_end = wp_date( 'H:i', $end_timestamp );
-                        } else {
-                            // Different days - show full end date and time
-                            $formatted_end = wp_date( 'j. F Y \k\l. H:i', $end_timestamp );
-                        }
-                    }
-                }
-            }
-        }
-        
-        // Get event categories and tags
+
         $categories = get_the_terms( $event_id, 'event_category' );
         $tags = get_the_terms( $event_id, 'event_tag' );
     ?>
@@ -66,73 +35,17 @@ get_header(); ?>
                     <h1 class="event-title"><?php the_title(); ?><?php wpevents_the_status_badge(); ?></h1>
                     
                     <div class="event-meta">
-                        <?php if ( $formatted_start ) : ?>
+                        <?php if ( wpevents_get_schedule() ) : ?>
                             <div class="event-date-container">
                                 <div class="event-date">
                                     <span class="icon-calendar"></span>
-                                    <time datetime="<?php echo esc_attr( $start_date ); ?>">
-                                        <?php echo esc_html( $formatted_start ); ?>
-                                        <?php if ( $formatted_end && $formatted_end !== $formatted_start ) : ?>
-                                            - <?php echo esc_html( $formatted_end ); ?>
-                                        <?php endif; ?>
-                                    </time>
+                                    <?php wpevents_the_schedule(); ?>
                                 </div>
                                 <?php \WPEvents\ICal::add_ical_button(); ?>
                             </div>
                         <?php endif; ?>
-                        
-                        <?php if ( $venue_id ) : 
-                            $venue = get_post( $venue_id );
-                            if ( $venue ) :
-                                $address = get_post_meta( $venue_id, 'venue_address', true );
-                                $city = get_post_meta( $venue_id, 'venue_city', true );
-                                $postal_code = get_post_meta( $venue_id, 'venue_postal_code', true );
-                                $country = get_post_meta( $venue_id, 'venue_country', true );
-                                $phone = get_post_meta( $venue_id, 'venue_phone', true );
-                                $email = get_post_meta( $venue_id, 'venue_email', true );
-                                $directions_url = \WPEvents\Venue::get_directions_url( $venue_id );
-                                ?>
-                                <div class="event-venue-details">
-                                    <h5><?php esc_html_e( 'Venue Information', 'wp-events' ); ?></h5>
-                                    <div class="venue-info">
-                                        <h3><?php echo esc_html( $venue->post_title ); ?></h3>
-                                        
-                                        <?php if ( $address || $city || $postal_code || $country ) : ?>
-                                            <div class="venue-address">
-                                                <?php if ( $address ) : ?>
-                                                    <div><?php echo esc_html( $address ); ?></div>
-                                                <?php endif; ?>
-                                                <?php if ( $postal_code || $city ) : ?>
-                                                    <div><?php echo esc_html( trim( $postal_code . ' ' . $city ) ); ?></div>
-                                                <?php endif; ?>
-                                                <?php if ( $country && "Danmark" !== $country ) : ?>
-                                                    <div><?php echo esc_html( $country ); ?></div>
-                                                <?php endif; ?>
-                                            </div>
-                                        <?php endif; ?>
-                                        
-                                        <?php if ( $phone || $email ) : ?>
-                                            <div class="venue-contact">
-                                                <?php if ( $phone ) : ?>
-                                                    <div><strong><?php esc_html_e( 'Telefon:', 'wp-events' ); ?></strong> <?php echo esc_html( $phone ); ?></div>
-                                                <?php endif; ?>
-                                                <?php if ( $email ) : ?>
-                                                    <div><strong><?php esc_html_e( 'Email:', 'wp-events' ); ?></strong> <a href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a></div>
-                                                <?php endif; ?>
-                                            </div>
-                                        <?php endif; ?>
 
-                                        <?php if ( $directions_url ) : ?>
-                                            <div class="venue-directions wp-block-button is-style-outline">
-                                                <a href="<?php echo esc_url( $directions_url ); ?>" target="_blank" rel="noopener noreferrer" class="wp-block-button__link wp-element-button">
-                                                    <span class="icon-location"></span><?php esc_html_e( 'Get directions', 'wp-events' ); ?>
-                                                </a>
-                                            </div>
-                                        <?php endif; ?>
-                                    </div>
-                                </div>
-                            <?php endif; ?>
-                        <?php endif; ?>
+                        <?php wpevents_the_venue(); ?>
                         <div class="event-org-tax">
                         <?php if ( is_array( $organizer_ids ) && ! empty( $organizer_ids ) ) : ?>
                             <div class="event-organizers">
