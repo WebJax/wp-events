@@ -95,6 +95,7 @@ class Plugin {
 		OrganizerCapabilities::init();
 		AdditionalFeatures::init();
 		QueryFilters::init();
+		Sticky::init();
 		Recurrence::init();
 		Settings::init();
 		Cleanup::init();

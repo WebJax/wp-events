@@ -1407,3 +1407,11 @@ msgstr "Spar %s pr. billet med et medlemskab."
 #: src/WooCommerce.php
 msgid "Single ticket without a membership."
 msgstr "Enkeltbillet uden medlemskab."
+
+#: src/Sticky.php
+msgid "Sticky"
+msgstr "Fastgjort"
+
+#: src/Sticky.php
+msgid "Pin this event to the top of the blog."
+msgstr "Fastgør dette event øverst på bloggen."

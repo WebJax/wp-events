@@ -296,6 +296,29 @@ function wpevents_get_venue_address( $post_id = 0 ) {
 }
 
 /**
+ * Whether an event is pinned to the top of event listings.
+ *
+ * @param int $post_id Event ID. Defaults to the current post.
+ * @return bool
+ */
+function wpevents_is_sticky( $post_id = 0 ) {
+	$post_id = $post_id ? (int) $post_id : (int) get_the_ID();
+
+	return \WPEvents\Sticky::is_sticky( $post_id );
+}
+
+/**
+ * Put pinned events first in a WP_Query.
+ *
+ * @param \WP_Query $query Query, usually an event listing.
+ * @param string    $mode  first, only, or ignore. Default first.
+ * @return void
+ */
+function wpevents_prioritize_sticky( $query, $mode = 'first' ) {
+	\WPEvents\Sticky::prioritize( $query, is_string( $mode ) ? $mode : 'first' );
+}
+
+/**
  * Print the event venue title and address.
  *
  * @param int $post_id Event ID. Defaults to the current post.

@@ -79,6 +79,18 @@ class Meta {
 		);
 		register_post_meta(
 			'event',
+			'event_sticky',
+			array(
+				'type'              => 'boolean',
+				'single'            => true,
+				'default'           => false,
+				'show_in_rest'      => true,
+				'sanitize_callback' => array( Sticky::class, 'sanitize_sticky' ),
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
 			'event_venue',
 			array(
 				'type'              => 'integer',
