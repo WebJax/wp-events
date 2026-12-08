@@ -64,10 +64,6 @@ class WooCommerce {
 		// Display event info in order details.
 		add_filter( 'woocommerce_order_item_meta_end', array( __CLASS__, 'display_event_in_order' ), 10, 4 );
 
-		// Add attendee fields to checkout.
-		add_filter( 'woocommerce_checkout_fields', array( __CLASS__, 'add_attendee_fields' ) );
-		add_action( 'woocommerce_checkout_update_order_meta', array( __CLASS__, 'save_attendee_data' ) );
-
 		// Add event ticket product type (behaves as a simple product).
 		add_filter( 'product_type_selector', array( __CLASS__, 'add_event_ticket_product_type' ) );
 		add_filter( 'woocommerce_product_class', array( __CLASS__, 'get_event_ticket_product_class' ), 10, 2 );
@@ -1401,74 +1397,6 @@ class WooCommerce {
 
 		echo '<p><strong>' . esc_html__( 'Event:', 'wp-events' ) . '</strong> ';
 		echo '<a href="' . esc_url( get_permalink( $event_id ) ) . '">' . esc_html( $title ) . '</a></p>';
-	}
-
-	/**
-	 * Add attendee fields to checkout
-	 */
-	public static function add_attendee_fields( $fields ) {
-		// Check if cart contains event tickets.
-		if ( ! self::cart_has_event_tickets() ) {
-			return $fields;
-		}
-
-		$fields['billing']['attendee_name'] = array(
-			'label'       => __( 'Attendee Name', 'wp-events' ),
-			'placeholder' => __( 'Full name of attendee', 'wp-events' ),
-			'required'    => false,
-			'class'       => array( 'form-row-wide' ),
-			'priority'    => 25,
-		);
-
-		$fields['billing']['attendee_email'] = array(
-			'label'       => __( 'Attendee Email', 'wp-events' ),
-			'placeholder' => __( 'Email for ticket confirmation', 'wp-events' ),
-			'type'        => 'email',
-			'required'    => false,
-			'class'       => array( 'form-row-wide' ),
-			'priority'    => 26,
-		);
-
-		return $fields;
-	}
-
-	/**
-	 * Check if cart contains event tickets
-	 */
-	protected static function cart_has_event_tickets() {
-		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
-			return false;
-		}
-
-		foreach ( WC()->cart->get_cart() as $cart_item ) {
-			if ( isset( $cart_item['event_id'] ) ) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	/**
-	 * Save attendee data to order
-	 */
-	public static function save_attendee_data( $order_id ) {
-		$order = wc_get_order( $order_id );
-		if ( ! $order ) {
-			return;
-		}
-
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies checkout nonce before this hook fires.
-		if ( isset( $_POST['attendee_name'] ) ) {
-			$order->update_meta_data( 'attendee_name', sanitize_text_field( wp_unslash( $_POST['attendee_name'] ) ) );
-		}
-
-		if ( isset( $_POST['attendee_email'] ) ) {
-			$order->update_meta_data( 'attendee_email', sanitize_email( wp_unslash( $_POST['attendee_email'] ) ) );
-		}
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
-
-		$order->save();
 	}
 
 	/**

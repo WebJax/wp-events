@@ -938,22 +938,6 @@ msgstr ""
 msgid "Event Date"
 msgstr "Eventdato"
 
-#: src/WooCommerce.php:358
-msgid "Attendee Name"
-msgstr "Deltagerens navn"
-
-#: src/WooCommerce.php:359
-msgid "Full name of attendee"
-msgstr "Deltagerens fulde navn"
-
-#: src/WooCommerce.php:366
-msgid "Attendee Email"
-msgstr "Deltager e-mail"
-
-#: src/WooCommerce.php:367
-msgid "Email for ticket confirmation"
-msgstr "E-mail for billetbekræftelse"
-
 #: src/WooCommerce.php:417
 msgid "Event Ticket"
 msgstr "Eventbillet"

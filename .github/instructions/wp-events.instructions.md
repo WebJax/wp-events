@@ -368,11 +368,9 @@ Renders upcoming events in a carousel. Attributes: `numberOfEvents` (int), confi
 - Ticket purchase section injected via `the_content` filter on event pages; lists each linked product with price and buy link (`add-to-cart` + `wpevents_event_id`). Configured member prices are shown to everyone; qualifying members see them as the purchase price.
 - Event metadata (event ID, start date) attached to cart items and order line items. Applied member prices are stored as `_member_price_applied` on the line item.
 - Member prices are applied in `woocommerce_before_calculate_totals` when `wpevents_user_qualifies_for_member_price` is true (default false). Do not change the WooCommerce catalog product price; the same product may be sold for several events.
-- Attendee fields added to WooCommerce checkout.
+- Checkout uses WooCommerce billing fields only. Do not add separate attendee name or ticket-email fields.
 - Shared event capacity is enforced on add-to-cart, cart quantity changes, and checkout (`woocommerce_check_cart_items`). Event capacity never forces a WooCommerce product out of stock, so the same product can be sold for several events.
 - Sold counts use WooCommerce order CRUD (HPOS-safe) and re-sync when order status changes or an order is refunded.
-- Sold counts use WooCommerce order CRUD (HPOS-safe) and re-sync when order status changes or an order is refunded.
-- Attendee checkout fields are stored with `$order->update_meta_data()`.
 - `event_ticket` product type maps to `WPEvents\EventTicketProduct` (simple product behaviour).
 - Cart and order lines display the linked event name.
 

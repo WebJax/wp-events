@@ -136,7 +136,6 @@ Sælg billetter til events gennem WooCommerce. Et event kan have flere billettyp
 - **Automatisk ticket-sektion**: Vises på event-sider med pris og knap pr. type
 - **Kapacitetsstyring**: Fælles event-loft ovenpå hvert produkts eget lager (tjekkes ved add-to-cart, kurv og checkout). Loftet tvinger ikke produktet udsolgt globalt, så samme produkt kan sælges til flere events.
 - **Order tracking**: Events linkes til orders; lager synces når ordrestatus ændres
-- **Deltagerliste**: Attendee info gemmes på orders
 - **Udsolgt beskeder**: Vises når event-loftet eller en billet-type er udsolgt; status kan sættes til Sold Out automatisk
 
 ## Arrangør Login & Administration
