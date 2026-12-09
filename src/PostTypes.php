@@ -31,7 +31,10 @@ class PostTypes {
 				),
 				'public'          => true,
 				'show_in_rest'    => true,
-				'supports'        => array( 'title', 'editor', 'excerpt', 'thumbnail' ),
+				// custom-fields: the posts REST controller only exposes registered
+				// meta when the post type supports it. Without that, the block
+				// editor drops event_sticky on save and the sticky checkbox clears.
+				'supports'        => array( 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields' ),
 				'has_archive'     => Settings::archive_slug(),
 				'rewrite'         => array(
 					'slug'       => Settings::single_slug(),

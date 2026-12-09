@@ -32,9 +32,30 @@ class Sticky {
 		add_action( 'add_meta_boxes_event', array( __CLASS__, 'add_meta_box' ) );
 		add_action( 'save_post_event', array( __CLASS__, 'save_meta_box' ) );
 		add_filter( 'display_post_states', array( __CLASS__, 'post_states' ), 10, 2 );
+		add_filter( 'is_protected_meta', array( __CLASS__, 'protect_meta_key' ), 10, 3 );
 		add_filter( 'add_post_metadata', array( __CLASS__, 'guard_sticky_meta_add' ), 10, 5 );
 		add_filter( 'update_post_metadata', array( __CLASS__, 'guard_sticky_meta' ), 10, 5 );
 		add_filter( 'delete_post_metadata', array( __CLASS__, 'guard_sticky_meta' ), 10, 5 );
+	}
+
+	/**
+	 * Hide the sticky flag from the Custom Fields meta box.
+	 *
+	 * That box is submitted after the block editor save. Its inputs still hold
+	 * the value from when the screen loaded, so an unprotected key is written
+	 * back and the checkbox clears.
+	 *
+	 * @param bool   $protected Whether the key is protected.
+	 * @param string $meta_key  Meta key.
+	 * @param string $meta_type Object type.
+	 * @return bool
+	 */
+	public static function protect_meta_key( $protected, $meta_key, $meta_type ) {
+		if ( $meta_type === 'post' && $meta_key === self::META_KEY ) {
+			return true;
+		}
+
+		return $protected;
 	}
 
 	/**
