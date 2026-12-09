@@ -13,6 +13,13 @@ namespace WPEvents;
 class QueryFilters {
 
 	/**
+	 * Archive query that should list pinned events before the rest.
+	 *
+	 * @var \WP_Query|null
+	 */
+	private static $sticky_order_query = null;
+
+	/**
 	 * Hook into pre_get_posts.
 	 */
 	public static function init() {
@@ -255,5 +262,48 @@ class QueryFilters {
 				)
 			);
 		}
+
+		$search = isset( $_GET['event_search'] ) ? sanitize_text_field( wp_unslash( $_GET['event_search'] ) ) : '';
+		if ( $search !== '' ) {
+			$query->set( 's', $search );
+		}
+
+		// Pinned events stay inside the active timeframe and search. The
+		// order is applied in SQL so a pinned event on page 1 does not push
+		// another event off the page and out of the listing.
+		self::$sticky_order_query = $query;
+		add_filter( 'posts_clauses', array( __CLASS__, 'order_sticky_first' ), 10, 2 );
+	}
+
+	/**
+	 * List pinned events before the archive's normal date order.
+	 *
+	 * @param string[]  $clauses Query SQL clauses.
+	 * @param \WP_Query $query   Query being assembled.
+	 * @return string[]
+	 */
+	public static function order_sticky_first( $clauses, $query ) {
+		if ( self::$sticky_order_query !== $query ) {
+			return $clauses;
+		}
+
+		remove_filter( 'posts_clauses', array( __CLASS__, 'order_sticky_first' ), 10 );
+		self::$sticky_order_query = null;
+
+		global $wpdb;
+
+		// Subquery so events with no sticky key stay in the date order.
+		$sticky_order = $wpdb->prepare(
+			"(CASE WHEN (SELECT wpevents_sticky.meta_value FROM {$wpdb->postmeta} AS wpevents_sticky WHERE wpevents_sticky.post_id = {$wpdb->posts}.ID AND wpevents_sticky.meta_key = %s LIMIT 1) = '1' THEN 0 ELSE 1 END) ASC",
+			Sticky::META_KEY
+		);
+
+		if ( ! empty( $clauses['orderby'] ) ) {
+			$clauses['orderby'] = $sticky_order . ', ' . $clauses['orderby'];
+		} else {
+			$clauses['orderby'] = $sticky_order;
+		}
+
+		return $clauses;
 	}
 }

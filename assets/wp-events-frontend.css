@@ -404,6 +404,21 @@
     color: var(--wpevents-color-primary, var(--primary-color, var(--wp--preset--color--primary, #007cba)));
 }
 
+.filter-group-search {
+    flex: 2 1 220px;
+}
+
+.filter-group input[type="search"] {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    min-width: 150px;
+    font-size: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .filter-group select {
     padding: 8px 12px;
     border: 1px solid #ddd;
@@ -983,8 +998,9 @@ i.icon-location:before {
         width: 100%;
     }
     
-    .filter-group select {
-        min-width: auto;
+    .filter-group select,
+    .filter-group input[type="search"] {
+        min-width: 0;
     }
     
     .archive-title,

@@ -13,8 +13,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Get current values
-$current_category = isset( $_GET['event_category'] ) ? sanitize_text_field( $_GET['event_category'] ) : '';
+$current_category  = isset( $_GET['event_category'] ) ? sanitize_text_field( $_GET['event_category'] ) : '';
 $current_timeframe = isset( $_GET['timeframe'] ) ? sanitize_text_field( $_GET['timeframe'] ) : 'upcoming';
+$current_search    = isset( $_GET['event_search'] ) ? sanitize_text_field( wp_unslash( $_GET['event_search'] ) ) : '';
+$current_view      = isset( $_GET['view'] ) ? sanitize_text_field( wp_unslash( $_GET['view'] ) ) : '';
+if ( ! in_array( $current_view, array( 'list', 'calendar', 'compact' ), true ) ) {
+    $current_view = '';
+}
 
 // Build base URL for form action (preserve current page context)
 $base_url = '';
@@ -31,7 +36,22 @@ if ( is_tax( 'event_category' ) ) {
 
 <div class="wp-events-filters">
     <form method="get" action="<?php echo esc_url( $base_url ); ?>" class="event-filters-form">
-        
+        <?php if ( $current_view ) : ?>
+            <input type="hidden" name="view" value="<?php echo esc_attr( $current_view ); ?>">
+        <?php endif; ?>
+        <div class="filter-group filter-group-search">
+            <label for="event-search-filter">
+                <?php esc_html_e( 'Søg:', 'wp-events' ); ?>
+            </label>
+            <input
+                type="search"
+                id="event-search-filter"
+                name="event_search"
+                value="<?php echo esc_attr( $current_search ); ?>"
+                placeholder="<?php esc_attr_e( 'Søg i events', 'wp-events' ); ?>"
+            >
+        </div>
+
         <?php if ( ! is_tax( 'event_category' ) ) : // Hide category filter on category pages ?>
         <div class="filter-group">
             <label for="event-category-filter">

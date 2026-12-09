@@ -1007,6 +1007,14 @@ msgstr ""
 msgid "Læs mere"
 msgstr ""
 
+#: templates/parts/event-filters.php:44
+msgid "Søg:"
+msgstr ""
+
+#: templates/parts/event-filters.php:51
+msgid "Søg i events"
+msgstr ""
+
 #: templates/parts/event-filters.php:40
 msgid "Kategori:"
 msgstr ""
