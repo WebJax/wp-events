@@ -27,11 +27,29 @@ class WooCommerce {
 	const MEMBER_PRICES_META = 'ticket_member_prices';
 
 	/**
+	 * Hidden order-item meta holding the ticket short description.
+	 *
+	 * Snapshotted at purchase so later edits to the product do not rewrite
+	 * older orders. A leading underscore keeps WooCommerce from printing it
+	 * as a visible meta row.
+	 *
+	 * @var string
+	 */
+	const SHORT_DESCRIPTION_META = '_wpevents_short_description';
+
+	/**
 	 * Whether this request should print the member-price login dialog.
 	 *
 	 * @var bool
 	 */
 	protected static $login_dialog_needed = false;
+
+	/**
+	 * True while a plain-text order email is rendering its line items.
+	 *
+	 * @var bool
+	 */
+	protected static $rendering_plain_email = false;
 
 	/**
 	 * Initialize WooCommerce integration
@@ -60,9 +78,15 @@ class WooCommerce {
 
 		// Add event info to order.
 		add_action( 'woocommerce_checkout_create_order_line_item', array( __CLASS__, 'add_event_to_order_item' ), 10, 4 );
+		add_action( 'woocommerce_checkout_create_order_line_item', array( __CLASS__, 'add_short_description_to_order_item' ), 10, 4 );
+		add_action( 'woocommerce_new_order_item', array( __CLASS__, 'snapshot_short_description_on_new_item' ), 10, 3 );
 
 		// Display event info in order details.
 		add_filter( 'woocommerce_order_item_meta_end', array( __CLASS__, 'display_event_in_order' ), 10, 4 );
+		add_filter( 'woocommerce_order_item_name', array( __CLASS__, 'append_short_description_to_order_item_name' ), 10, 3 );
+		add_action( 'woocommerce_order_item_meta_start', array( __CLASS__, 'display_short_description_plain' ), 10, 4 );
+		add_action( 'woocommerce_email_order_details', array( __CLASS__, 'note_email_format' ), 1, 4 );
+		add_action( 'woocommerce_email_order_details', array( __CLASS__, 'clear_email_format' ), 999, 4 );
 
 		// Add event ticket product type (behaves as a simple product).
 		add_filter( 'product_type_selector', array( __CLASS__, 'add_event_ticket_product_type' ) );
@@ -1397,6 +1421,262 @@ class WooCommerce {
 
 		echo '<p><strong>' . esc_html__( 'Event:', 'wp-events' ) . '</strong> ';
 		echo '<a href="' . esc_url( get_permalink( $event_id ) ) . '">' . esc_html( $title ) . '</a></p>';
+	}
+
+	/**
+	 * Copy the event ticket short description onto a checkout line item.
+	 *
+	 * Runs before the item is saved, so the snapshot is stored with the
+	 * rest of the line meta.
+	 *
+	 * @param \WC_Order_Item_Product $item          Order line item.
+	 * @param string                 $cart_item_key Cart item key.
+	 * @param array                  $values        Cart item values.
+	 * @param \WC_Order              $order         Order being created.
+	 */
+	public static function add_short_description_to_order_item( $item, $cart_item_key, $values, $order ) {
+		unset( $cart_item_key, $values, $order );
+		self::snapshot_short_description( $item );
+	}
+
+	/**
+	 * Copy the short description onto line items created outside checkout.
+	 *
+	 * Admin and REST orders never hit the checkout line-item action.
+	 *
+	 * @param int                    $item_id  Order item ID.
+	 * @param \WC_Order_Item_Product $item     Order line item.
+	 * @param int                    $order_id Order ID.
+	 */
+	public static function snapshot_short_description_on_new_item( $item_id, $item, $order_id ) {
+		unset( $item_id, $order_id );
+		self::snapshot_short_description( $item );
+	}
+
+	/**
+	 * Store the event ticket short description on the line item.
+	 *
+	 * Skips items that already have a snapshot, and only persists when the
+	 * item row already exists. Checkout adds the meta before the first save.
+	 *
+	 * @param mixed $item Order line item.
+	 */
+	protected static function snapshot_short_description( $item ) {
+		if ( ! $item instanceof \WC_Order_Item_Product ) {
+			return;
+		}
+
+		$existing = $item->get_meta( self::SHORT_DESCRIPTION_META, true );
+		if ( is_string( $existing ) && '' !== trim( wp_strip_all_tags( $existing ) ) ) {
+			return;
+		}
+
+		$product = $item->get_product();
+		if ( ! self::is_event_ticket_product( $product ) ) {
+			return;
+		}
+
+		$short = $product->get_short_description();
+		if ( ! is_string( $short ) || '' === trim( wp_strip_all_tags( $short ) ) ) {
+			return;
+		}
+
+		$item->add_meta_data( self::SHORT_DESCRIPTION_META, $short, true );
+		if ( $item->get_id() > 0 ) {
+			$item->save_meta_data();
+		}
+	}
+
+	/**
+	 * Print the event ticket short description directly under the item name.
+	 *
+	 * Used by the admin order screen, customer order views, and order emails.
+	 *
+	 * @param string $item_name Product name HTML.
+	 * @param mixed  $item      Order item.
+	 * @param bool   $is_visible Whether the product link is visible.
+	 * @return string
+	 */
+	public static function append_short_description_to_order_item_name( $item_name, $item, $is_visible ) {
+		unset( $is_visible );
+
+		if ( self::$rendering_plain_email || strpos( $item_name, 'wpevents-ticket-short-description' ) !== false ) {
+			return $item_name;
+		}
+
+		$description = self::get_order_item_short_description( $item );
+		if ( '' === $description ) {
+			return $item_name;
+		}
+
+		$html = self::format_short_description_html( $description );
+		if ( '' === $html ) {
+			return $item_name;
+		}
+
+		return $item_name
+			. '<br><span class="wpevents-ticket-short-description" style="display:block;font-weight:normal;">'
+			. $html
+			. '</span>';
+	}
+
+	/**
+	 * Print the short description on its own line in plain-text order emails.
+	 *
+	 * Plain templates append quantity and price to the filtered item name, so
+	 * the description is printed with the other item meta instead of inside
+	 * that line. HTML order views use the item-name filter.
+	 *
+	 * @param int   $item_id    Order item ID.
+	 * @param mixed $item       Order item.
+	 * @param mixed $order      Order.
+	 * @param bool  $plain_text Whether the current template is plain text.
+	 */
+	public static function display_short_description_plain( $item_id, $item, $order, $plain_text = false ) {
+		unset( $item_id, $order );
+
+		if ( ! $plain_text ) {
+			return;
+		}
+
+		$description = self::get_order_item_short_description( $item );
+		if ( '' === $description ) {
+			return;
+		}
+
+		$plain = self::short_description_plain_text( $description );
+		if ( '' === $plain ) {
+			return;
+		}
+
+		echo "\n" . esc_html( $plain );
+	}
+
+	/**
+	 * Remember whether the order email currently being rendered is plain text.
+	 *
+	 * Line items are printed inside this action, before the matching clear
+	 * callback runs.
+	 *
+	 * @param \WC_Order $order         Order.
+	 * @param bool      $sent_to_admin Whether the email is for the shop manager.
+	 * @param bool      $plain_text    Whether the email is plain text.
+	 * @param \WC_Email $email         Email object.
+	 */
+	public static function note_email_format( $order, $sent_to_admin, $plain_text, $email = null ) {
+		unset( $order, $sent_to_admin, $email );
+		self::$rendering_plain_email = (bool) $plain_text;
+	}
+
+	/**
+	 * Clear the plain-text email flag after order details have rendered.
+	 *
+	 * @param \WC_Order $order         Order.
+	 * @param bool      $sent_to_admin Whether the email is for the shop manager.
+	 * @param bool      $plain_text    Whether the email is plain text.
+	 * @param \WC_Email $email         Email object.
+	 */
+	public static function clear_email_format( $order, $sent_to_admin, $plain_text, $email = null ) {
+		unset( $order, $sent_to_admin, $plain_text, $email );
+		self::$rendering_plain_email = false;
+	}
+
+	/**
+	 * Short description to show for an order line.
+	 *
+	 * Prefers the purchase-time snapshot. Older orders fall back to the
+	 * current product text when the line is still an event ticket.
+	 *
+	 * @param mixed $item Order item.
+	 * @return string
+	 */
+	protected static function get_order_item_short_description( $item ) {
+		if ( ! is_object( $item ) || ! method_exists( $item, 'get_meta' ) ) {
+			return '';
+		}
+
+		$stored = $item->get_meta( self::SHORT_DESCRIPTION_META, true );
+		if ( is_string( $stored ) && '' !== trim( wp_strip_all_tags( $stored ) ) ) {
+			return $stored;
+		}
+
+		if ( ! method_exists( $item, 'get_product' ) ) {
+			return '';
+		}
+
+		$product = $item->get_product();
+		if ( ! self::is_event_ticket_product( $product ) ) {
+			return '';
+		}
+
+		$short = $product->get_short_description();
+		if ( ! is_string( $short ) ) {
+			return '';
+		}
+
+		return $short;
+	}
+
+	/**
+	 * Whether a product is the Event Ticket type.
+	 *
+	 * @param mixed $product Product object.
+	 * @return bool
+	 */
+	protected static function is_event_ticket_product( $product ) {
+		return is_object( $product ) && method_exists( $product, 'get_type' ) && $product->get_type() === 'event_ticket';
+	}
+
+	/**
+	 * Compact HTML for the short description under an item name.
+	 *
+	 * The product editor stores the excerpt in paragraphs. Those are flattened
+	 * so the text sits on the next line instead of inheriting paragraph margins.
+	 *
+	 * @param string $description Short description HTML.
+	 * @return string
+	 */
+	protected static function format_short_description_html( $description ) {
+		$html = wp_kses_post( $description );
+		if ( ! is_string( $html ) || '' === trim( wp_strip_all_tags( $html ) ) ) {
+			return '';
+		}
+
+		$html = preg_replace( '#</p>\s*<p[^>]*>#i', '<br>', $html );
+		if ( ! is_string( $html ) ) {
+			return '';
+		}
+
+		$html = preg_replace( '#</?p[^>]*>#i', '', $html );
+		if ( ! is_string( $html ) ) {
+			return '';
+		}
+
+		return trim( $html );
+	}
+
+	/**
+	 * Plain-text form of the short description for text emails.
+	 *
+	 * @param string $description Short description HTML.
+	 * @return string
+	 */
+	protected static function short_description_plain_text( $description ) {
+		$with_breaks = str_replace(
+			array( '<br>', '<br/>', '<br />', '</p>', '</div>', '</li>' ),
+			"\n",
+			$description
+		);
+		$plain       = wp_strip_all_tags( $with_breaks );
+		$plain       = preg_replace( "/[ \t]+\n/", "\n", $plain );
+		if ( ! is_string( $plain ) ) {
+			return '';
+		}
+		$plain = preg_replace( "/\n{3,}/", "\n\n", $plain );
+		if ( ! is_string( $plain ) ) {
+			return '';
+		}
+		return trim( $plain );
 	}
 
 	/**
