@@ -69,15 +69,25 @@ class MetaBoxes {
 		}
 	}
 
+	/**
+	 * Format a stored ISO time for a datetime-local input.
+	 *
+	 * date() follows PHP's UTC timezone, so it showed the event an hour or two
+	 * earlier than the stored site-local time. wp_date() uses the site timezone.
+	 *
+	 * @param mixed $iso Stored ISO 8601 datetime.
+	 * @return string
+	 */
 	protected static function local_datetime( $iso ) {
-		if ( ! $iso ) {
+		if ( ! is_string( $iso ) || '' === $iso ) {
 			return '';
 		}
 		$ts = strtotime( $iso );
 		if ( ! $ts ) {
 			return '';
 		}
-		return date( 'Y-m-d\TH:i', $ts );
+		$formatted = wp_date( 'Y-m-d\TH:i', $ts );
+		return is_string( $formatted ) ? $formatted : '';
 	}
 
 	public static function add_recurrence_meta_box() {
