@@ -25,6 +25,7 @@ class Plugin {
 	public static function init() {
 		add_action( 'plugins_loaded', array( __CLASS__, 'load_textdomain' ) );
 		add_action( 'init', array( __CLASS__, 'register_post_types' ) );
+		add_action( 'init', array( __CLASS__, 'repair_shifted_event_times' ), 20 );
 		add_action( 'init', array( Settings::class, 'maybe_flush_rewrites' ), 99 );
 		add_action( 'init', array( __CLASS__, 'register_shortcodes' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_admin_columns' ) );
@@ -119,6 +120,62 @@ class Plugin {
 			add_post_type_support( 'venue', 'thumbnail' );
 			add_post_type_support( 'organizer', 'thumbnail' );
 		}
+	}
+
+	/**
+	 * Move historical event times back onto the wall clock the editor showed.
+	 *
+	 * Saves used to read a local datetime as UTC and then add the site offset,
+	 * so public pages and the admin list ran one or two hours late. The UTC
+	 * clock time of each stored instant is the time organizers entered.
+	 *
+	 * @return void
+	 */
+	public static function repair_shifted_event_times() {
+		if ( get_option( 'wpevents_time_offset_repair' ) ) {
+			return;
+		}
+
+		global $wpdb;
+
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT ID FROM {$wpdb->posts} WHERE post_type = %s",
+				'event'
+			)
+		);
+
+		foreach ( $ids as $post_id ) {
+			$post_id = (int) $post_id;
+			$backup  = get_post_meta( $post_id, '_wpevents_time_offset_backup', true );
+			if ( ! is_array( $backup ) ) {
+				$backup = array(
+					'event_start' => get_post_meta( $post_id, 'event_start', true ),
+					'event_end'   => get_post_meta( $post_id, 'event_end', true ),
+				);
+				update_post_meta( $post_id, '_wpevents_time_offset_backup', $backup );
+			}
+
+			foreach ( array( 'event_start', 'event_end' ) as $key ) {
+				$original = isset( $backup[ $key ] ) ? $backup[ $key ] : '';
+				if ( ! is_string( $original ) || '' === $original ) {
+					continue;
+				}
+
+				$fixed = Sanitizer::local_iso_from_utc_wallclock( $original );
+				if ( '' === $fixed || $fixed === get_post_meta( $post_id, $key, true ) ) {
+					continue;
+				}
+
+				update_post_meta( $post_id, $key, $fixed );
+			}
+		}
+
+		$wpdb->delete(
+			$wpdb->postmeta,
+			array( 'meta_key' => '_wpevents_time_offset_backup' )
+		);
+		update_option( 'wpevents_time_offset_repair', WPEVENTS_VERSION );
 	}
 
 	/**

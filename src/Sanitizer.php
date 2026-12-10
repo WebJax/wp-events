@@ -13,18 +13,50 @@ namespace WPEvents;
 class Sanitizer {
 
 	/**
-	 * Sanitize to ISO 8601 datetime.
+	 * Sanitize to ISO 8601 datetime in the site timezone.
+	 *
+	 * datetime-local and other values without an offset are wall-clock times
+	 * in the site timezone. strtotime() would read those as UTC, and wp_date()
+	 * would then add the Copenhagen offset on top.
 	 *
 	 * @param mixed $value Raw value.
 	 * @return string
 	 */
 	public static function sanitize_iso8601( $value ) {
-		$v  = (string) $value;
-		$ts = strtotime( $v );
-		if ( false === $ts ) {
+		$dt = self::parse_datetime( $value );
+		if ( ! $dt ) {
 			return '';
 		}
-		return wp_date( DATE_ATOM, $ts, wp_timezone() );
+
+		$formatted = wp_date( DATE_ATOM, $dt->getTimestamp(), wp_timezone() );
+		return is_string( $formatted ) ? $formatted : '';
+	}
+
+	/**
+	 * Restore a site-local ISO time that was stored one timezone-offset too late.
+	 *
+	 * Older saves parsed a local time as UTC, then formatted it in the site
+	 * timezone. The UTC clock time of that stored instant is the time the
+	 * editor showed. Only use this on those historical values.
+	 *
+	 * @param string $value Stored ISO 8601 datetime.
+	 * @return string
+	 */
+	public static function local_iso_from_utc_wallclock( $value ) {
+		$ts = strtotime( (string) $value );
+		if ( ! $ts ) {
+			return '';
+		}
+
+		try {
+			$dt = new \DateTimeImmutable( gmdate( 'Y-m-d H:i:s', $ts ), wp_timezone() );
+		} catch ( \Exception $e ) {
+			unset( $e );
+			return '';
+		}
+
+		$formatted = wp_date( DATE_ATOM, $dt->getTimestamp(), wp_timezone() );
+		return is_string( $formatted ) ? $formatted : '';
 	}
 
 	/**
@@ -34,12 +66,37 @@ class Sanitizer {
 	 * @return string
 	 */
 	public static function sanitize_date( $value ) {
-		$v  = (string) $value;
-		$ts = strtotime( $v );
-		if ( false === $ts ) {
+		$dt = self::parse_datetime( $value );
+		if ( ! $dt ) {
 			return '';
 		}
-		return wp_date( 'Y-m-d', $ts, wp_timezone() );
+
+		$formatted = wp_date( 'Y-m-d', $dt->getTimestamp(), wp_timezone() );
+		return is_string( $formatted ) ? $formatted : '';
+	}
+
+	/**
+	 * Parse a datetime, treating offset-less values as site-local.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return \DateTimeImmutable|null
+	 */
+	private static function parse_datetime( $value ) {
+		$v = trim( (string) $value );
+		if ( '' === $v ) {
+			return null;
+		}
+
+		try {
+			if ( preg_match( '/(?:Z|[+-]\d{2}:?\d{2})$/i', $v ) ) {
+				return new \DateTimeImmutable( $v );
+			}
+
+			return new \DateTimeImmutable( $v, wp_timezone() );
+		} catch ( \Exception $e ) {
+			unset( $e );
+			return null;
+		}
 	}
 
 	/**
