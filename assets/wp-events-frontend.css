@@ -362,84 +362,288 @@
     margin: 0 auto;
 }
 
-/* Filters */
-.wp-events-filters,
-.events-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    align-items: end;
-    margin-bottom: 40px;
-    padding: 20px;
-    background: #f8f9fa;
-    border-radius: 8px;
+/* === COMPONENT: Event toolbar === */
+.wp-events-toolbar {
+    --wp-events-toolbar-accent: #741b17;
+    --wp-events-toolbar-accent-hover: #5e1512;
+    container-type: inline-size;
+    container-name: wp-events-toolbar;
+    margin: 0 0 2rem;
 }
 
-.event-filters-form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    align-items: flex-end;
-    width: 100%;
-}
-
-.filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    flex: 1 1 auto;
-    min-width: 150px;
-}
-
-.filter-group label {
-    font-weight: 600;
-    color: #555;
-    font-size: 0.9rem;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.filter-group label i {
-    color: var(--wpevents-color-primary, var(--primary-color, var(--wp--preset--color--primary, #007cba)));
-}
-
-.filter-group-search {
-    flex: 2 1 220px;
-}
-
-.filter-group input[type="search"] {
-    padding: 8px 12px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    background: #fff;
-    min-width: 150px;
-    font-size: 1rem;
-    width: 100%;
+.wp-events-toolbar,
+.wp-events-toolbar *,
+.wp-events-toolbar *::before,
+.wp-events-toolbar *::after {
     box-sizing: border-box;
 }
 
-.filter-group select {
-    padding: 8px 12px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    background: white;
-    min-width: 150px;
-    /* font-family: inherit; */
-    font-size: 1rem;
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="%23333" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-    background-repeat: no-repeat;
-    background-position: right 10px center; /* justér denne værdi for at flytte pilen */
-    padding-right: 20px; /* plads til pilen, så teksten ikke rammer den */
+.wp-events-toolbar__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0;
+    padding: 0.5rem 0.625rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
-.filter-actions {
+.wp-events-toolbar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.wp-events-toolbar__search,
+.wp-events-toolbar__field {
+    position: relative;
     display: flex;
-    gap: 10px;
     align-items: center;
+    width: 100%;
+    min-width: 0;
+    border-radius: 0.5rem;
+    background: #f8fafc;
+}
+
+.wp-events-toolbar__field {
+    flex: 1 1 calc(50% - 5px);
+}
+
+.wp-events-toolbar__icon {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: flex;
+    color: #64748b;
+    font-size: 1rem;
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.wp-events-toolbar__icon--search {
+    left: 0.75rem;
+    color: #94a3b8;
+    font-size: 1.125rem;
+}
+
+.wp-events-toolbar__icon--field {
+    left: 0.625rem;
+}
+
+.wp-events-toolbar__icon--chevron {
+    right: 0.375rem;
+    color: #94a3b8;
+}
+
+.wp-events-toolbar__glyph {
+    display: block;
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+}
+
+.wp-events-toolbar__input,
+.wp-events-toolbar__select {
+    width: 100%;
+    min-width: 0;
+    height: 2.25rem;
+    margin: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.wp-events-toolbar__input {
+    padding: 0 0.75rem 0 2.25rem;
+}
+
+.wp-events-toolbar__input::placeholder {
+    color: #94a3b8;
+    font-style: normal;
+    opacity: 1;
+}
+
+.wp-events-toolbar__select {
+    padding: 0 1.75rem 0 2rem;
+    color: #334155;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.wp-events-toolbar__divider {
+    display: none;
+    flex: 0 0 auto;
+    width: 1px;
+    height: 1.5rem;
+    background: #e2e8f0;
+    grid-area: divider;
+}
+
+.wp-events-toolbar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    grid-area: actions;
+    /* flex: 0 0 calc(50% - 5px); */
+}
+
+.wp-events-toolbar__submit,
+.wp-events-toolbar__reset,
+.wp-events-toolbar__view {
+    font-family: inherit;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.wp-events-toolbar__submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--wp-events-toolbar-accent);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.wp-events-toolbar__submit .wp-events-toolbar__glyph {
+    font-size: 0.9375rem;
+}
+
+.wp-events-toolbar__submit:hover {
+    background: var(--wp-events-toolbar-accent-hover);
+    color: #fff;
+}
+
+.wp-events-toolbar__reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 2.25rem;
+    padding: 0 0.625rem;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.wp-events-toolbar__reset .wp-events-toolbar__glyph {
+    font-size: 1rem;
+}
+
+.wp-events-toolbar__reset:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.wp-events-toolbar__views {
+    display: flex;
+    align-items: center;
+    height: 2.25rem;
+    gap: 0.125rem;
+    padding: 0.125rem;
+    background: #f1f5f9;
+    border-radius: 0.5rem;
+    margin-inline: auto 0;
+}
+
+.wp-events-toolbar__view {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    padding: 0 0.625rem;
+    border-radius: 0.375rem;
+    color: #64748b;
+}
+
+.wp-events-toolbar__view .wp-events-toolbar__glyph {
+    font-size: 1.0625rem;
+}
+
+.wp-events-toolbar__view:hover {
+    color: #1e293b;
+}
+
+.wp-events-toolbar__view.is-active {
+    background: #fff;
+    color: var(--wp-events-toolbar-accent);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.wp-events-toolbar__input:focus-visible,
+.wp-events-toolbar__select:focus-visible,
+.wp-events-toolbar__submit:focus-visible,
+.wp-events-toolbar__reset:focus-visible,
+.wp-events-toolbar__view:focus-visible {
+    outline: 2px solid var(--wp-events-toolbar-accent);
+    outline-offset: 2px;
+}
+
+@container wp-events-toolbar (min-width: 60rem) {
+    .wp-events-toolbar__bar {
+        align-items: center;
+    }
+
+    .wp-events-toolbar__search,
+    .wp-events-toolbar__field {
+        width: auto;
+        background: transparent;
+        flex-wrap: nowrap;
+    }
+
+    .wp-events-toolbar__search {
+        flex: 1 1 5rem;
+    }
+
+    .wp-events-toolbar__field {
+        flex: 1;
+    }
+
+    .wp-events-toolbar__field:hover {
+        background: #f8fafc;
+    }
+
+    .wp-events-toolbar__select {
+        width: auto;
+        max-width: 13.5rem;
+    }
+
+    .wp-events-toolbar__divider {
+        display: block;
+    }
+
+    .wp-events-toolbar__actions,
+    .wp-events-toolbar__views {
+        flex: 0 0 auto;
+        align-self: center;
+    }
 }
 
 .btn {
@@ -501,7 +705,6 @@
 .event-card {
     background: white;
     border-radius: 12px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     overflow: hidden;
     transition: transform 0.2s, box-shadow 0.2s;
     border: 1px solid #e1e5e9;
@@ -509,7 +712,7 @@
 
 .event-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .event-image {
@@ -580,14 +783,15 @@
 }
 
 .event-read-more {
-    display: inline-block;
+    align-self: flex-start;
+    line-height: normal;
     position: relative;
     left: 50%;
     transform: translateX(-50%);
-    background: var(
-    --wpevents-color-primary, var(--wp--preset--color--primary));
+    background: var(    --wpevents-color-primary, var(    --wp--preset--color--primary-color));
     color: white;
     padding: 8px 16px;
+    margin-bottom: 1rem;
     border-radius: 6px;
     text-decoration: none;
     font-weight: 600;
@@ -989,20 +1193,6 @@ i.icon-location:before {
         gap: 20px;
     }
     
-    .events-filters {
-        flex-direction: column;
-        align-items: stretch;
-    }
-    
-    .filter-group {
-        width: 100%;
-    }
-    
-    .filter-group select,
-    .filter-group input[type="search"] {
-        min-width: 0;
-    }
-    
     .archive-title,
     .taxonomy-title {
         font-size: 2rem;
@@ -1203,6 +1393,12 @@ i.icon-location:before {
     justify-content: space-between;
 }
 
+.event-card-grid .event-meta {
+    background: transparent;
+    padding: 0;
+    margin: 0;
+}
+
 .event-card-grid .event-categories, .event-card-grid .event-tags {
     text-align: left;
 }
@@ -1393,16 +1589,8 @@ i.icon-location:before {
 
 .event-card-compact {
     border-bottom: 1px solid #e1e5e9;
-    transition: background-color 0.2s;
+    transition: all 0.2s;
     margin: 5px 20px;
-}
-
-.event-card-compact:last-child {
-    border-bottom: none;
-}
-
-.event-card-compact:hover {
-    background-color: #f8f9fa;
 }
 
 .event-card-compact .event-card-link {
@@ -1565,82 +1753,6 @@ i.icon-location:before {
     .event-card-compact .event-meta {
         flex-direction: column;
         gap: 5px;
-    }
-}
-
-/* View Switcher Styles */
-.wp-events-view-switcher {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 30px;
-    padding: 15px 20px;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-.wp-events-view-switcher .view-switcher-label {
-    font-weight: 600;
-    color: #555;
-    font-size: 0.95rem;
-}
-
-.view-switcher-buttons {
-    display: flex;
-    gap: 10px;
-}
-
-.view-switcher-button {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    background: #f8f9fa;
-    color: #555;
-    border: 1px solid #dee2e6;
-    border-radius: 6px;
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 500;
-    transition: all 0.2s;
-}
-
-.view-switcher-button:hover {
-    background: #e9ecef;
-    border-color: #adb5bd;
-    color: #333;
-}
-
-.view-switcher-button.active {
-    background: var(--wpevents-color-primary, var(--primary-color, var(--wp--preset--color--primary, #007cba)));
-    color: white;
-    border-color: var(--wpevents-color-primary, var(--primary-color, var(--wp--preset--color--primary, #007cba)));
-}
-
-.view-switcher-button span[class^="icon-"] {
-    font-size: 1.1rem;
-}
-
-@media (max-width: 480px) {
-    .wp-events-view-switcher {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
-    
-    .view-switcher-buttons {
-        width: 100%;
-        justify-content: stretch;
-    }
-    
-    .view-switcher-button {
-        flex: 1;
-        justify-content: center;
-    }
-    
-    .view-switcher-button .view-label {
-        display: none;
     }
 }
 

@@ -37,15 +37,7 @@ get_header(); ?>
             <?php endif; ?>
         </header>
 
-        <?php 
-        // Include view switcher
-        wpevents_get_template_part( 'parts/view-switcher' );
-        ?>
-
-        <?php 
-        // Include event filters
-        wpevents_get_template_part( 'parts/event-filters' );
-        ?>
+        <?php wpevents_get_template_part( 'parts/event-filters' ); ?>
 
         <div class="wp-events-archive">
             <?php if ( have_posts() ) : ?>
