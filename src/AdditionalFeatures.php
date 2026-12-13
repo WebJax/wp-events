@@ -47,7 +47,10 @@ class AdditionalFeatures {
 	/**
 	 * Add event status meta box
 	 */
-	public static function add_event_status_box() {
+	public static function add_event_status_box( $post ) {
+		if ( \WPEvents\Admin\EditorPanel::uses_block_editor( $post ) ) {
+			return;
+		}
 		add_meta_box(
 			'wpevents_event_status',
 			__( 'Event Status', 'wp-events' ),
@@ -96,6 +99,9 @@ class AdditionalFeatures {
 	 * Save event status
 	 */
 	public static function save_event_status( $post_id ) {
+		if ( \WPEvents\Admin\EditorPanel::is_rest_request() ) {
+			return;
+		}
 		if ( ! isset( $_POST['wpevents_event_status_nonce'] ) ||
 			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpevents_event_status_nonce'] ) ), 'wpevents_event_status' ) ) {
 			return;
@@ -121,21 +127,23 @@ class AdditionalFeatures {
 	 * @return string
 	 */
 	public static function sanitize_event_status( $value ) {
-		$allowed = array( 'scheduled', 'cancelled', 'postponed', 'rescheduled', 'sold_out', 'completed' );
-		$v       = sanitize_key( (string) $value );
-		return in_array( $v, $allowed, true ) ? $v : 'scheduled';
+		$status = Sanitizer::sanitize_event_status( $value );
+		return '' === $status ? 'scheduled' : $status;
 	}
 
 	/**
 	 * Add registration settings meta box
 	 */
-	public static function add_registration_box() {
+	public static function add_registration_box( $post ) {
+		if ( \WPEvents\Admin\EditorPanel::uses_block_editor( $post ) ) {
+			return;
+		}
 		add_meta_box(
 			'wpevents_registration',
 			__( 'Registration Settings', 'wp-events' ),
 			array( __CLASS__, 'render_registration_box' ),
 			'event',
-			'normal',
+			'side',
 			'default'
 		);
 	}
@@ -229,6 +237,9 @@ class AdditionalFeatures {
 	 * Save registration settings
 	 */
 	public static function save_registration_settings( $post_id ) {
+		if ( \WPEvents\Admin\EditorPanel::is_rest_request() ) {
+			return;
+		}
 		if ( ! isset( $_POST['wpevents_registration_nonce'] ) ||
 			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpevents_registration_nonce'] ) ), 'wpevents_registration' ) ) {
 			return;
@@ -440,6 +451,63 @@ class AdditionalFeatures {
 		// Redirect back with success message.
 		wp_safe_redirect( add_query_arg( 'registered', '1', get_permalink( $event_id ) ) );
 		exit;
+	}
+
+	/**
+	 * Registration rows for the block editor sidebar.
+	 *
+	 * Emails stay out of the public REST API. Callers must already be able to
+	 * edit the event; this is the same audience as the classic meta box.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return array<int,array<string,string>>
+	 */
+	public static function editor_registrations( $event_id ) {
+		$event_id = (int) $event_id;
+		if ( $event_id <= 0 || ! current_user_can( 'edit_post', $event_id ) ) {
+			return array();
+		}
+
+		$rows = array();
+		foreach ( self::get_registrations( $event_id, true ) as $reg ) {
+			if ( ! is_array( $reg ) ) {
+				continue;
+			}
+			$reg_id = isset( $reg['id'] ) ? (string) $reg['id'] : '';
+			if ( '' === $reg_id ) {
+				continue;
+			}
+			$status = isset( $reg['status'] ) ? sanitize_key( (string) $reg['status'] ) : 'confirmed';
+			$row    = array(
+				'id'          => $reg_id,
+				'name'        => isset( $reg['name'] ) ? (string) $reg['name'] : '',
+				'email'       => isset( $reg['email'] ) ? (string) $reg['email'] : '',
+				'status'      => $status,
+				'statusLabel' => self::registration_status_label( $status ),
+				'deleteUrl'   => self::registration_action_url( $event_id, $reg_id, 'delete' ),
+			);
+			if ( 'pending' === $status ) {
+				$row['approveUrl'] = self::registration_action_url( $event_id, $reg_id, 'approve' );
+				$row['rejectUrl']  = self::registration_action_url( $event_id, $reg_id, 'reject' );
+			}
+			$rows[] = $row;
+		}
+		return $rows;
+	}
+
+	/**
+	 * Translated label for a registration status slug.
+	 *
+	 * @param string $status Status slug.
+	 * @return string
+	 */
+	protected static function registration_status_label( $status ) {
+		$labels = array(
+			'pending'   => __( 'Pending', 'wp-events' ),
+			'confirmed' => __( 'Confirmed', 'wp-events' ),
+			'rejected'  => __( 'Rejected', 'wp-events' ),
+		);
+		return isset( $labels[ $status ] ) ? $labels[ $status ] : $status;
 	}
 
 	/**

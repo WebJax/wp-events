@@ -180,7 +180,10 @@ class OrganizerCapabilities {
 	/**
 	 * Add organizer assignment meta box
 	 */
-	public static function add_organizer_assignment_box() {
+	public static function add_organizer_assignment_box( $post ) {
+		if ( \WPEvents\Admin\EditorPanel::uses_block_editor( $post ) ) {
+			return;
+		}
 		add_meta_box(
 			'wpevents_organizer_assignment',
 			__( 'Assigned Organizers (Users)', 'wp-events' ),
@@ -233,6 +236,9 @@ class OrganizerCapabilities {
 	 * Save organizer assignment
 	 */
 	public static function save_organizer_assignment( $post_id ) {
+		if ( \WPEvents\Admin\EditorPanel::is_rest_request() ) {
+			return;
+		}
 		if ( ! isset( $_POST['wpevents_organizer_assignment_nonce'] ) ||
 			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpevents_organizer_assignment_nonce'] ) ), 'wpevents_organizer_assignment' ) ) {
 			return;

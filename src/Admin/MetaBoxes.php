@@ -33,7 +33,10 @@ class MetaBoxes {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_admin_scripts' ) );
 	}
 
-	public static function add_event_meta_box() {
+	public static function add_event_meta_box( $post ) {
+		if ( EditorPanel::uses_block_editor( $post ) ) {
+			return;
+		}
 		add_meta_box(
 			'wpevents_event_times',
 			__( 'Event Time', 'wp-events' ),
@@ -55,6 +58,9 @@ class MetaBoxes {
 	}
 
 	public static function save_event_times( $post_id ) {
+		if ( EditorPanel::is_rest_request() ) {
+			return;
+		}
 		if ( ! isset( $_POST['wpevents_event_times_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpevents_event_times_nonce'] ) ), 'wpevents_event_times_nonce' ) ) {
 			return;
 		}
@@ -90,7 +96,10 @@ class MetaBoxes {
 		return is_string( $formatted ) ? $formatted : '';
 	}
 
-	public static function add_recurrence_meta_box() {
+	public static function add_recurrence_meta_box( $post ) {
+		if ( EditorPanel::uses_block_editor( $post ) ) {
+			return;
+		}
 		add_meta_box(
 			'wpevents_event_recurrence',
 			__( 'Event Recurrence', 'wp-events' ),
@@ -127,6 +136,9 @@ class MetaBoxes {
 	}
 
 	public static function save_recurrence_meta( $post_id ) {
+		if ( EditorPanel::is_rest_request() ) {
+			return;
+		}
 		if ( ! isset( $_POST['wpevents_recurrence_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpevents_recurrence_nonce'] ) ), 'wpevents_recurrence_nonce' ) ) {
 			return;
 		}
@@ -144,7 +156,10 @@ class MetaBoxes {
 		}
 	}
 
-	public static function add_event_venue_organizer_box() {
+	public static function add_event_venue_organizer_box( $post ) {
+		if ( EditorPanel::uses_block_editor( $post ) ) {
+			return;
+		}
 		add_meta_box(
 			'wpevents_event_venue_organizer',
 			__( 'Event Venue & Organizers', 'wp-events' ),
@@ -264,6 +279,9 @@ class MetaBoxes {
 	}
 
 	public static function save_event_venue_organizer( $post_id ) {
+		if ( EditorPanel::is_rest_request() ) {
+			return;
+		}
 		// Check nonce.
 		if ( ! isset( $_POST['wpevents_venue_organizer_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpevents_venue_organizer_nonce'] ) ), 'wpevents_venue_organizer_nonce' ) ) {
 			return;
@@ -298,7 +316,10 @@ class MetaBoxes {
 		}
 	}
 
-	public static function add_event_price_box() {
+	public static function add_event_price_box( $post ) {
+		if ( EditorPanel::uses_block_editor( $post ) ) {
+			return;
+		}
 		add_meta_box(
 			'wpevents_event_price',
 			__( 'Event Price', 'wp-events' ),
@@ -348,6 +369,9 @@ class MetaBoxes {
 	}
 
 	public static function save_event_price( $post_id ) {
+		if ( EditorPanel::is_rest_request() ) {
+			return;
+		}
 		// Check nonce.
 		if ( ! isset( $_POST['wpevents_price_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpevents_price_nonce'] ) ), 'wpevents_price_nonce' ) ) {
 			return;
