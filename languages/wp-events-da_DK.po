@@ -1423,3 +1423,24 @@ msgstr "Fastgjort"
 #: src/Sticky.php
 msgid "Pin this event to the top of the blog."
 msgstr "Fastgør dette event øverst på bloggen."
+
+#: src/Admin/EditorPanel.php
+msgid "Show event fields"
+msgstr "Vis eventfelter"
+
+#: src/AdditionalFeatures.php
+msgid "Pending"
+msgstr "Afventer"
+
+#: src/AdditionalFeatures.php
+msgid "Confirmed"
+msgstr "Bekræftet"
+
+#: src/AdditionalFeatures.php
+msgid "Rejected"
+msgstr "Afvist"
+
+#. translators: %s: ticket product name
+#: src/WooCommerce.php
+msgid "Member price (%s)"
+msgstr "Medlemspris (%s)"

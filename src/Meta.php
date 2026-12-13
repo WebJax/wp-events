@@ -157,6 +157,150 @@ class Meta {
 		);
 
 		register_post_meta(
+			'event',
+			'event_status',
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'sanitize_callback' => array( Sanitizer::class, 'sanitize_event_status' ),
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
+			'enable_registration',
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'sanitize_callback' => array( Sanitizer::class, 'sanitize_checkbox_flag' ),
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
+			'max_attendees',
+			array(
+				'type'              => 'integer',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'absint',
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
+			'registration_deadline',
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'sanitize_callback' => array( Sanitizer::class, 'sanitize_deadline' ),
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
+			'require_approval',
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'sanitize_callback' => array( Sanitizer::class, 'sanitize_checkbox_flag' ),
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
+			'enable_tickets',
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'sanitize_callback' => array( Sanitizer::class, 'sanitize_checkbox_flag' ),
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
+			'ticket_product_ids',
+			array(
+				'type'              => 'array',
+				'single'            => true,
+				'show_in_rest'      => array(
+					'schema' => array(
+						'type'  => 'array',
+						'items' => array( 'type' => 'integer' ),
+					),
+				),
+				'sanitize_callback' => array( Sanitizer::class, 'sanitize_ids_array' ),
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
+			'ticket_product_id',
+			array(
+				'type'              => 'integer',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'absint',
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
+			'ticket_capacity',
+			array(
+				'type'              => 'integer',
+				'single'            => true,
+				'show_in_rest'      => true,
+				'sanitize_callback' => 'absint',
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
+			'ticket_member_prices',
+			array(
+				'type'              => 'array',
+				'single'            => true,
+				'show_in_rest'      => array(
+					'prepare_callback' => array( Sanitizer::class, 'prepare_member_prices' ),
+					'schema'           => array(
+						'type'  => 'array',
+						'items' => array(
+							'type'       => 'object',
+							'properties' => array(
+								'product_id' => array( 'type' => 'integer' ),
+								'price'      => array( 'type' => 'string' ),
+							),
+						),
+					),
+				),
+				'sanitize_callback' => array( Sanitizer::class, 'sanitize_member_prices' ),
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
+			'assigned_organizer_users',
+			array(
+				'type'              => 'array',
+				'single'            => true,
+				'show_in_rest'      => array(
+					'schema' => array(
+						'type'  => 'array',
+						'items' => array( 'type' => 'integer' ),
+					),
+				),
+				'sanitize_callback' => array( Sanitizer::class, 'sanitize_ids_array' ),
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+
+		register_post_meta(
 			'organizer',
 			'organizer_website',
 			array(

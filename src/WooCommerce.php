@@ -362,7 +362,10 @@ class WooCommerce {
 	/**
 	 * Add ticket settings meta box
 	 */
-	public static function add_ticket_meta_box() {
+	public static function add_ticket_meta_box( $post ) {
+		if ( \WPEvents\Admin\EditorPanel::uses_block_editor( $post ) ) {
+			return;
+		}
 		add_meta_box(
 			'wpevents_ticket_settings',
 			__( 'Ticket Settings (WooCommerce)', 'wp-events' ),
@@ -476,6 +479,9 @@ class WooCommerce {
 	 * Save ticket settings
 	 */
 	public static function save_ticket_meta( $post_id ) {
+		if ( \WPEvents\Admin\EditorPanel::is_rest_request() ) {
+			return;
+		}
 		if ( ! isset( $_POST['wpevents_ticket_nonce'] ) ||
 			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpevents_ticket_nonce'] ) ), 'wpevents_ticket_meta' ) ) {
 			return;

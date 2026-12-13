@@ -9,6 +9,7 @@ namespace WPEvents;
 
 use WPEvents\Admin\Ajax;
 use WPEvents\Admin\Columns;
+use WPEvents\Admin\EditorPanel;
 use WPEvents\Admin\MetaBoxes;
 use WPEvents\Admin\Settings;
 use WPEvents\Import\Tribe;
@@ -95,6 +96,7 @@ class Plugin {
 		WooCommerce::init();
 		OrganizerCapabilities::init();
 		AdditionalFeatures::init();
+		EditorPanel::register();
 		QueryFilters::init();
 		Sticky::init();
 		Recurrence::init();
