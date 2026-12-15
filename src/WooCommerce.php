@@ -52,6 +52,23 @@ class WooCommerce {
 	protected static $rendering_plain_email = false;
 
 	/**
+	 * True while any order email is rendering its line items.
+	 *
+	 * @var bool
+	 */
+	protected static $rendering_email = false;
+
+	/**
+	 * Event-ticket email rows whose product image has already been placed.
+	 *
+	 * Values are "open" when this plugin opened the side-by-side table, or
+	 * "external" when another plugin already prints the image in its own cell.
+	 *
+	 * @var array<string, string>
+	 */
+	protected static $event_ticket_email_layout = array();
+
+	/**
 	 * Initialize WooCommerce integration
 	 */
 	public static function init() {
@@ -83,14 +100,19 @@ class WooCommerce {
 
 		// Display event info in order details.
 		add_filter( 'woocommerce_order_item_meta_end', array( __CLASS__, 'display_event_in_order' ), 10, 4 );
+		add_filter( 'woocommerce_order_item_get_formatted_meta_data', array( __CLASS__, 'hide_plain_event_title' ), 10, 2 );
 		add_filter( 'woocommerce_order_item_name', array( __CLASS__, 'append_short_description_to_order_item_name' ), 10, 3 );
+		add_filter( 'woocommerce_order_item_thumbnail', array( __CLASS__, 'place_event_ticket_email_thumbnail' ), 99, 2 );
 		add_action( 'woocommerce_order_item_meta_start', array( __CLASS__, 'display_short_description_plain' ), 10, 4 );
+		add_action( 'woocommerce_order_item_meta_end', array( __CLASS__, 'close_event_ticket_email_layout' ), 20, 4 );
+		add_filter( 'woocommerce_email_styles', array( __CLASS__, 'event_ticket_email_styles' ) );
 		add_action( 'woocommerce_email_order_details', array( __CLASS__, 'note_email_format' ), 1, 4 );
 		add_action( 'woocommerce_email_order_details', array( __CLASS__, 'clear_email_format' ), 999, 4 );
 
 		// Add event ticket product type (behaves as a simple product).
 		add_filter( 'product_type_selector', array( __CLASS__, 'add_event_ticket_product_type' ) );
 		add_filter( 'woocommerce_product_class', array( __CLASS__, 'get_event_ticket_product_class' ), 10, 2 );
+		add_filter( 'product_type_options', array( __CLASS__, 'event_ticket_product_type_options' ) );
 		add_filter( 'woocommerce_product_data_tabs', array( __CLASS__, 'event_ticket_product_tabs' ) );
 		add_action( 'woocommerce_event_ticket_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
 		add_action( 'admin_footer', array( __CLASS__, 'enable_event_ticket_product_js' ) );
@@ -427,8 +449,8 @@ class WooCommerce {
 		</p>
 
 		<?php if ( ! empty( $ticket_product_ids ) ) : ?>
+			<h3><?php esc_html_e( 'Member prices', 'wp-events' ); ?></h3><br>
 			<p>
-				<strong><?php esc_html_e( 'Member prices', 'wp-events' ); ?></strong><br>
 				<small><?php esc_html_e( 'Optional price for visitors with an active membership, per ticket type. Leave empty to charge the catalog price. 0 is free for members. Save newly selected products before setting their member price.', 'wp-events' ); ?></small>
 			</p>
 			<?php foreach ( $ticket_product_ids as $product_id ) : ?>
@@ -1425,8 +1447,45 @@ class WooCommerce {
 			return;
 		}
 
-		echo '<p><strong>' . esc_html__( 'Event:', 'wp-events' ) . '</strong> ';
-		echo '<a href="' . esc_url( get_permalink( $event_id ) ) . '">' . esc_html( $title ) . '</a></p>';
+		echo '<div class="wpevents-order-event" style="margin:0;"><strong>' . esc_html__( 'Event:', 'wp-events' ) . '</strong> ';
+		echo '<a href="' . esc_url( get_permalink( $event_id ) ) . '">' . esc_html( $title ) . '</a></div>';
+	}
+
+	/**
+	 * Drop the stored event title when the linked title is also printed.
+	 *
+	 * Checkout saves the title as visible item meta. Order emails and the
+	 * customer order view then print it again as a link. The admin order
+	 * screen has no link, so the stored title stays there.
+	 *
+	 * @param array                  $formatted_meta Meta prepared for display.
+	 * @param \WC_Order_Item_Product $item           Order line item.
+	 * @return array
+	 */
+	public static function hide_plain_event_title( $formatted_meta, $item ) {
+		if ( ! is_array( $formatted_meta ) || ! is_object( $item ) || ! method_exists( $item, 'get_meta' ) ) {
+			return $formatted_meta;
+		}
+
+		if ( absint( $item->get_meta( '_event_id', true ) ) <= 0 ) {
+			return $formatted_meta;
+		}
+
+		if ( is_admin() && ! doing_action( 'woocommerce_email_order_details' ) ) {
+			return $formatted_meta;
+		}
+
+		$label = __( 'Event', 'wp-events' );
+		foreach ( $formatted_meta as $meta_id => $meta ) {
+			if ( ! is_object( $meta ) || ! isset( $meta->key ) ) {
+				continue;
+			}
+			if ( $meta->key === $label || 'Event' === $meta->key ) {
+				unset( $formatted_meta[ $meta_id ] );
+			}
+		}
+
+		return $formatted_meta;
 	}
 
 	/**
@@ -1510,6 +1569,7 @@ class WooCommerce {
 			return $item_name;
 		}
 
+		$item_name   = self::prepend_event_ticket_email_image( $item_name, $item );
 		$description = self::get_order_item_short_description( $item );
 		if ( '' === $description ) {
 			return $item_name;
@@ -1572,6 +1632,7 @@ class WooCommerce {
 	public static function note_email_format( $order, $sent_to_admin, $plain_text, $email = null ) {
 		unset( $order, $sent_to_admin, $email );
 		self::$rendering_plain_email = (bool) $plain_text;
+		self::$rendering_email       = true;
 	}
 
 	/**
@@ -1584,7 +1645,237 @@ class WooCommerce {
 	 */
 	public static function clear_email_format( $order, $sent_to_admin, $plain_text, $email = null ) {
 		unset( $order, $sent_to_admin, $plain_text, $email );
-		self::$rendering_plain_email = false;
+		self::$rendering_plain_email     = false;
+		self::$rendering_email           = false;
+		self::$event_ticket_email_layout = array();
+	}
+
+	/**
+	 * Put an event ticket image beside its text in HTML order emails.
+	 *
+	 * When another plugin already prints the product image, that image is
+	 * reused. A second image is not added. Templates that already keep the
+	 * image in its own column are left unchanged.
+	 *
+	 * @param string $image Image HTML from the email template.
+	 * @param mixed  $item  Order line item.
+	 * @return string
+	 */
+	public static function place_event_ticket_email_thumbnail( $image, $item ) {
+		if ( ! self::should_layout_event_ticket_email( $item ) || ! self::html_contains_image( $image ) ) {
+			return $image;
+		}
+
+		$key = self::event_ticket_layout_key( $item );
+		if ( isset( self::$event_ticket_email_layout[ $key ] ) ) {
+			return '';
+		}
+
+		if ( self::email_template_splits_thumbnail() ) {
+			self::$event_ticket_email_layout[ $key ] = 'external';
+			return $image;
+		}
+
+		self::$event_ticket_email_layout[ $key ] = 'open';
+		return self::event_ticket_email_layout_open( $image );
+	}
+
+	/**
+	 * Add one product image when the email template is not already showing one.
+	 *
+	 * @param string $item_name Product name HTML.
+	 * @param mixed  $item      Order line item.
+	 * @return string
+	 */
+	protected static function prepend_event_ticket_email_image( $item_name, $item ) {
+		if ( ! self::should_layout_event_ticket_email( $item ) || self::name_filter_is_structured_data() ) {
+			return $item_name;
+		}
+
+		$key = self::event_ticket_layout_key( $item );
+		if ( isset( self::$event_ticket_email_layout[ $key ] ) ) {
+			return $item_name;
+		}
+
+		$image = self::event_ticket_product_image_html( $item );
+		if ( '' === $image ) {
+			return $item_name;
+		}
+
+		self::$event_ticket_email_layout[ $key ] = 'open';
+		return self::event_ticket_email_layout_open( $image ) . $item_name;
+	}
+
+	/**
+	 * Close the event-ticket image table after the line text.
+	 *
+	 * @param int   $item_id    Order item ID.
+	 * @param mixed $item       Order item.
+	 * @param mixed $order      Order.
+	 * @param bool  $plain_text Whether the current template is plain text.
+	 */
+	public static function close_event_ticket_email_layout( $item_id, $item, $order, $plain_text = false ) {
+		unset( $item_id, $order, $plain_text );
+
+		if ( ! is_object( $item ) ) {
+			return;
+		}
+
+		$key = self::event_ticket_layout_key( $item );
+		if ( ! isset( self::$event_ticket_email_layout[ $key ] ) || 'open' !== self::$event_ticket_email_layout[ $key ] ) {
+			return;
+		}
+
+		unset( self::$event_ticket_email_layout[ $key ] );
+		echo '</td></tr></table>';
+	}
+
+	/**
+	 * Email CSS for the event-ticket image column.
+	 *
+	 * @param string $css Existing email CSS.
+	 * @return string
+	 */
+	public static function event_ticket_email_styles( $css ) {
+		$side = is_rtl() ? 'left' : 'right';
+		$css .= "\n#body_content table.wpevents-ticket-layout{width:100%;border-collapse:collapse;}\n";
+		$css .= "#body_content table.wpevents-ticket-layout td{padding:0;vertical-align:top;}\n";
+		$css .= "#body_content table.wpevents-ticket-layout td.wpevents-ticket-thumb{padding-{$side}:12px;width:1%;}\n";
+		$css .= "#body_content .wpevents-ticket-thumb img{display:block;float:none;padding:0;}\n";
+		return $css;
+	}
+
+	/**
+	 * Whether this line should use the event-ticket email image layout.
+	 *
+	 * @param mixed $item Order line item.
+	 * @return bool
+	 */
+	protected static function should_layout_event_ticket_email( $item ) {
+		if ( ! self::$rendering_email || self::$rendering_plain_email ) {
+			return false;
+		}
+		if ( ! is_object( $item ) || ! method_exists( $item, 'get_product' ) ) {
+			return false;
+		}
+		return self::is_event_ticket_product( $item->get_product() );
+	}
+
+	/**
+	 * Stable key for one order line while the email renders.
+	 *
+	 * @param object $item Order line item.
+	 * @return string
+	 */
+	protected static function event_ticket_layout_key( $item ) {
+		if ( method_exists( $item, 'get_id' ) && $item->get_id() ) {
+			return (string) $item->get_id();
+		}
+		return spl_object_hash( $item );
+	}
+
+	/**
+	 * Whether the active email item template already gives the image its own cell.
+	 *
+	 * @return bool
+	 */
+	protected static function email_template_splits_thumbnail() {
+		if ( ! class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
+			return false;
+		}
+		if ( ! \Automattic\WooCommerce\Utilities\FeaturesUtil::feature_is_enabled( 'email_improvements' ) ) {
+			return false;
+		}
+		if ( ! function_exists( 'wc_locate_template' ) ) {
+			return true;
+		}
+		$template = wc_locate_template( 'emails/email-order-items.php' );
+		return false === strpos( (string) $template, 'kadence-woocommerce-email-designer' );
+	}
+
+	/**
+	 * Whether a name-filter call is building schema markup rather than the row.
+	 *
+	 * @return bool
+	 */
+	protected static function name_filter_is_structured_data() {
+		$trace = wp_debug_backtrace_summary( null, 0, false );
+		return is_array( $trace ) && in_array( 'WC_Structured_Data->generate_order_data', $trace, true );
+	}
+
+	/**
+	 * Whether HTML already contains a product image.
+	 *
+	 * @param mixed $html Image markup.
+	 * @return bool
+	 */
+	protected static function html_contains_image( $html ) {
+		return is_string( $html ) && false !== stripos( $html, '<img' );
+	}
+
+	/**
+	 * Product image for an event ticket when the email template shows none.
+	 *
+	 * @param object $item Order line item.
+	 * @return string
+	 */
+	protected static function event_ticket_product_image_html( $item ) {
+		$product = $item->get_product();
+		if ( ! is_object( $product ) || ! method_exists( $product, 'get_image' ) ) {
+			return '';
+		}
+
+		$image = $product->get_image( self::event_ticket_email_image_size(), array(), false );
+		if ( ! self::html_contains_image( $image ) ) {
+			return '';
+		}
+		return $image;
+	}
+
+	/**
+	 * Image size used when this plugin supplies the event-ticket thumbnail.
+	 *
+	 * @return array|string
+	 */
+	protected static function event_ticket_email_image_size() {
+		if ( ! class_exists( 'Kadence_Woomail_Customizer' ) ) {
+			return array( 48, 48 );
+		}
+
+		$choice = Kadence_Woomail_Customizer::opt( 'order_items_image_size' );
+		if ( '100x100' === $choice ) {
+			return array( 100, 100 );
+		}
+		if ( '150x150' === $choice ) {
+			return array( 150, 150 );
+		}
+		if ( '40x40' === $choice ) {
+			return array( 40, 40 );
+		}
+		if ( '50x50' === $choice ) {
+			return array( 50, 50 );
+		}
+		if ( 'woocommerce_thumbnail' === $choice ) {
+			return 'woocommerce_thumbnail';
+		}
+		if ( is_string( $choice ) && '' !== $choice ) {
+			return array( 100, 50 );
+		}
+		return array( 48, 48 );
+	}
+
+	/**
+	 * Open the two-cell table that keeps ticket text beside the image.
+	 *
+	 * @param string $image_html Image markup, already escaped by WooCommerce.
+	 * @return string
+	 */
+	protected static function event_ticket_email_layout_open( $image_html ) {
+		$margin_side = is_rtl() ? 'left' : 'right';
+		return '<table class="wpevents-ticket-layout" role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%"><tr>'
+			. '<td class="wpevents-ticket-thumb" valign="top" style="padding-' . esc_attr( $margin_side ) . ':12px;">'
+			. $image_html
+			. '</td><td class="wpevents-ticket-copy" valign="top">';
 	}
 
 	/**
@@ -1691,6 +1982,27 @@ class WooCommerce {
 	public static function add_event_ticket_product_type( $types ) {
 		$types['event_ticket'] = __( 'Event Ticket', 'wp-events' );
 		return $types;
+	}
+
+	/**
+	 * Show Virtual and Downloadable for event tickets.
+	 *
+	 * WooCommerce only prints those checkboxes for simple products. The same
+	 * props already save on EventTicketProduct, which extends WC_Product_Simple.
+	 * Download files, limit, and expiry stay on the general tab and appear
+	 * when Downloadable is checked. Shipping hides when Virtual is checked.
+	 *
+	 * @param array $options Product type options.
+	 * @return array
+	 */
+	public static function event_ticket_product_type_options( $options ) {
+		foreach ( array( 'virtual', 'downloadable' ) as $option ) {
+			if ( ! isset( $options[ $option ]['wrapper_class'] ) || ! is_string( $options[ $option ]['wrapper_class'] ) ) {
+				continue;
+			}
+			$options[ $option ]['wrapper_class'] .= ' show_if_event_ticket';
+		}
+		return $options;
 	}
 
 	/**
