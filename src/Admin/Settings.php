@@ -22,6 +22,13 @@ class Settings {
 	const OPTION_KEY = 'wpevents_settings';
 
 	/**
+	 * Separate option for the GitHub API key. Never echoed back to the form.
+	 *
+	 * @var string
+	 */
+	const GITHUB_TOKEN_OPTION = 'wpevents_github_token';
+
+	/**
 	 * Settings page slug.
 	 *
 	 * @var string
@@ -43,6 +50,13 @@ class Settings {
 	const SINGLE_PREVIEW_SAMPLE = 'single-post-name';
 
 	/**
+	 * Query arg for the active settings tab.
+	 *
+	 * @var string
+	 */
+	const TAB_QUERY_ARG = 'tab';
+
+	/**
 	 * Whether custom color CSS was already output.
 	 *
 	 * @var bool
@@ -62,6 +76,11 @@ class Settings {
 		add_action( 'wp_head', array( __CLASS__, 'print_color_tokens_fallback' ), 5 );
 		add_action( 'update_option_' . self::OPTION_KEY, array( __CLASS__, 'queue_rewrite_flush' ), 10, 2 );
 		add_action( 'add_option_' . self::OPTION_KEY, array( __CLASS__, 'queue_rewrite_flush_on_add' ), 10, 2 );
+		add_filter( 'document_title_parts', array( __CLASS__, 'filter_document_title_parts' ) );
+		add_filter( 'pre_get_document_title', array( __CLASS__, 'filter_pre_document_title' ), 20 );
+		add_filter( 'wpseo_title', array( __CLASS__, 'filter_seo_title' ), 20 );
+		add_filter( 'wpseo_opengraph_title', array( __CLASS__, 'filter_seo_title' ), 20 );
+		add_filter( 'post_type_archive_title', array( __CLASS__, 'filter_post_type_archive_title' ), 10, 2 );
 	}
 
 	/**
@@ -78,6 +97,7 @@ class Settings {
 			'color_accent'        => '#005a87',
 			'archive_slug'        => 'events',
 			'single_slug'         => 'events',
+			'archive_title'       => '',
 			'membership_url'      => '',
 		);
 	}
@@ -132,6 +152,22 @@ class Settings {
 	}
 
 	/**
+	 * Custom title for the event overview page.
+	 *
+	 * Empty until an editor saves a title under Events → Settings → Links.
+	 *
+	 * @return string
+	 */
+	public static function archive_title() {
+		$title = self::get_setting( 'archive_title', '' );
+		if ( ! is_string( $title ) ) {
+			return '';
+		}
+
+		return trim( $title );
+	}
+
+	/**
 	 * Page where a visitor can become a member.
 	 *
 	 * Empty until an editor saves a link under Events → Settings.
@@ -145,6 +181,152 @@ class Settings {
 		}
 
 		return esc_url_raw( $url );
+	}
+
+	/**
+	 * Stored GitHub API key.
+	 *
+	 * @return string
+	 */
+	public static function get_github_token() {
+		$token = get_option( self::GITHUB_TOKEN_OPTION, '' );
+
+		return is_string( $token ) ? $token : '';
+	}
+
+	/**
+	 * Settings tabs.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function tabs() {
+		return array(
+			'oprydning' => __( 'Oprydning', 'wp-events' ),
+			'udseende'  => __( 'Udseende', 'wp-events' ),
+			'links'     => __( 'Links', 'wp-events' ),
+			'nulstil'   => __( 'Nulstil plugin', 'wp-events' ),
+			'opdater'   => __( 'Opdater plugin', 'wp-events' ),
+		);
+	}
+
+	/**
+	 * Active settings tab.
+	 *
+	 * @return string
+	 */
+	public static function current_tab() {
+		$tabs = self::tabs();
+		$tab  = 'oprydning';
+
+		if ( isset( $_GET[ self::TAB_QUERY_ARG ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only tab switch.
+			$tab = sanitize_key( wp_unslash( $_GET[ self::TAB_QUERY_ARG ] ) );
+		}
+
+		return isset( $tabs[ $tab ] ) ? $tab : 'oprydning';
+	}
+
+	/**
+	 * Settings screen URL, optionally with a tab.
+	 *
+	 * @param string $tab Tab slug.
+	 * @return string
+	 */
+	public static function page_url( $tab = '' ) {
+		$args = array(
+			'post_type' => 'event',
+			'page'      => self::PAGE_SLUG,
+		);
+
+		if ( '' !== $tab ) {
+			$args[ self::TAB_QUERY_ARG ] = $tab;
+		}
+
+		return add_query_arg( $args, admin_url( 'edit.php' ) );
+	}
+
+	/**
+	 * Replace the document title on the event overview when a custom title is saved.
+	 *
+	 * @param array $parts Document title parts.
+	 * @return array
+	 */
+	public static function filter_document_title_parts( $parts ) {
+		if ( ! is_post_type_archive( 'event' ) ) {
+			return $parts;
+		}
+
+		$title = self::archive_title();
+		if ( '' === $title ) {
+			return $parts;
+		}
+
+		$parts['title'] = $title;
+
+		return $parts;
+	}
+
+	/**
+	 * Override a fully built document title on the event overview.
+	 *
+	 * @param string $title Current document title.
+	 * @return string
+	 */
+	public static function filter_pre_document_title( $title ) {
+		$custom = self::overview_document_title();
+
+		return '' !== $custom ? $custom : $title;
+	}
+
+	/**
+	 * Override Yoast SEO titles on the event overview.
+	 *
+	 * @param string $title Current SEO title.
+	 * @return string
+	 */
+	public static function filter_seo_title( $title ) {
+		$custom = self::overview_document_title();
+
+		return '' !== $custom ? $custom : $title;
+	}
+
+	/**
+	 * Custom overview title with the site name, or empty when unset.
+	 *
+	 * @return string
+	 */
+	private static function overview_document_title() {
+		if ( ! is_post_type_archive( 'event' ) ) {
+			return '';
+		}
+
+		$title = self::archive_title();
+		if ( '' === $title ) {
+			return '';
+		}
+
+		$site = get_bloginfo( 'name', 'display' );
+		if ( ! is_string( $site ) || '' === $site ) {
+			return $title;
+		}
+
+		return $title . ' - ' . $site;
+	}
+
+	/**
+	 * Replace the post type archive title when a custom title is saved.
+	 *
+	 * @param string $title     Archive title.
+	 * @param string $post_type Post type name.
+	 * @return string
+	 */
+	public static function filter_post_type_archive_title( $title, $post_type ) {
+		if ( 'event' !== $post_type ) {
+			return $title;
+		}
+
+		$custom = self::archive_title();
+
+		return '' !== $custom ? $custom : $title;
 	}
 
 	/**
@@ -230,9 +412,20 @@ class Settings {
 			)
 		);
 
+		register_setting(
+			'wpevents_update_group',
+			self::GITHUB_TOKEN_OPTION,
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => array( __CLASS__, 'sanitize_github_token' ),
+				'default'           => '',
+				'show_in_rest'      => false,
+			)
+		);
+
 		add_settings_section(
 			'wpevents_cleanup',
-			__( 'Cleanup', 'wp-events' ),
+			'',
 			array( __CLASS__, 'render_cleanup_section' ),
 			self::PAGE_SLUG
 		);
@@ -255,9 +448,17 @@ class Settings {
 
 		add_settings_section(
 			'wpevents_appearance',
-			__( 'Appearance', 'wp-events' ),
+			'',
 			array( __CLASS__, 'render_appearance_section' ),
 			self::PAGE_SLUG
+		);
+
+		add_settings_field(
+			'theme_plugin_colors',
+			__( 'Farver i tema og plugin', 'wp-events' ),
+			array( __CLASS__, 'render_color_compare_field' ),
+			self::PAGE_SLUG,
+			'wpevents_appearance'
 		);
 
 		add_settings_field(
@@ -286,14 +487,22 @@ class Settings {
 
 		add_settings_section(
 			'wpevents_permalinks',
-			__( 'Links', 'wp-events' ),
+			'',
 			array( __CLASS__, 'render_permalinks_section' ),
 			self::PAGE_SLUG
 		);
 
 		add_settings_field(
+			'archive_title',
+			__( 'Titel på oversigtssiden', 'wp-events' ),
+			array( __CLASS__, 'render_archive_title_field' ),
+			self::PAGE_SLUG,
+			'wpevents_permalinks'
+		);
+
+		add_settings_field(
 			'archive_slug',
-			__( 'Kort link titel', 'wp-events' ),
+			__( 'URL-sti til oversigtssiden', 'wp-events' ),
 			array( __CLASS__, 'render_archive_slug_field' ),
 			self::PAGE_SLUG,
 			'wpevents_permalinks'
@@ -301,7 +510,7 @@ class Settings {
 
 		add_settings_field(
 			'single_slug',
-			__( 'Link til enkelt begivenhed', 'wp-events' ),
+			__( 'URL-sti til enkelt begivenhed', 'wp-events' ),
 			array( __CLASS__, 'render_single_slug_field' ),
 			self::PAGE_SLUG,
 			'wpevents_permalinks'
@@ -319,12 +528,15 @@ class Settings {
 	/**
 	 * Sanitize settings on save.
 	 *
+	 * Starts from the stored values so a tabbed form cannot wipe fields
+	 * that were not part of the submitted payload.
+	 *
 	 * @param array $input Raw submitted values.
 	 * @return array
 	 */
 	public static function sanitize( $input ) {
 		$defaults = self::defaults();
-		$output   = $defaults;
+		$output   = self::get();
 
 		if ( ! is_array( $input ) ) {
 			return $output;
@@ -332,7 +544,7 @@ class Settings {
 
 		$output['auto_trash_enabled'] = ! empty( $input['auto_trash_enabled'] );
 
-		$days = isset( $input['auto_trash_days'] ) ? absint( $input['auto_trash_days'] ) : $defaults['auto_trash_days'];
+		$days = isset( $input['auto_trash_days'] ) ? absint( $input['auto_trash_days'] ) : $output['auto_trash_days'];
 		if ( $days < 1 ) {
 			$days = 1;
 		}
@@ -341,7 +553,7 @@ class Settings {
 		}
 		$output['auto_trash_days'] = $days;
 
-		$mode = isset( $input['color_mode'] ) ? sanitize_key( $input['color_mode'] ) : 'theme';
+		$mode = isset( $input['color_mode'] ) ? sanitize_key( $input['color_mode'] ) : $output['color_mode'];
 		$output['color_mode'] = in_array( $mode, array( 'theme', 'custom' ), true ) ? $mode : 'theme';
 
 		$primary = isset( $input['color_primary'] ) ? sanitize_hex_color( $input['color_primary'] ) : '';
@@ -351,22 +563,41 @@ class Settings {
 		$output['color_accent'] = $accent ? $accent : $defaults['color_accent'];
 
 		$output['archive_slug'] = self::sanitize_slug(
-			isset( $input['archive_slug'] ) ? $input['archive_slug'] : '',
+			isset( $input['archive_slug'] ) ? $input['archive_slug'] : $output['archive_slug'],
 			$defaults['archive_slug']
 		);
 		$output['single_slug'] = self::sanitize_slug(
-			isset( $input['single_slug'] ) ? $input['single_slug'] : '',
+			isset( $input['single_slug'] ) ? $input['single_slug'] : $output['single_slug'],
 			$defaults['single_slug']
 		);
 
-		$membership_url           = isset( $input['membership_url'] ) ? esc_url_raw( trim( (string) $input['membership_url'] ) ) : '';
+		$archive_title           = isset( $input['archive_title'] ) ? sanitize_text_field( (string) $input['archive_title'] ) : $output['archive_title'];
+		$output['archive_title'] = $archive_title;
+
+		$membership_url           = isset( $input['membership_url'] ) ? esc_url_raw( trim( (string) $input['membership_url'] ) ) : $output['membership_url'];
 		$output['membership_url'] = $membership_url;
 
 		return $output;
 	}
 
 	/**
-	 * Enqueue color picker on the settings screen.
+	 * Keep the stored GitHub API key when the field is left empty.
+	 *
+	 * @param mixed $input Raw submitted value.
+	 * @return string
+	 */
+	public static function sanitize_github_token( $input ) {
+		$token = is_string( $input ) ? sanitize_text_field( trim( $input ) ) : '';
+
+		if ( '' === $token ) {
+			return self::get_github_token();
+		}
+
+		return $token;
+	}
+
+	/**
+	 * Enqueue color picker, tabs, and permalink preview on the settings screen.
 	 *
 	 * @param string $hook_suffix Current admin page hook.
 	 * @return void
@@ -376,8 +607,25 @@ class Settings {
 			return;
 		}
 
+		$css_path = WPEVENTS_PLUGIN_DIR . 'assets/settings.css';
+		$js_path  = WPEVENTS_PLUGIN_DIR . 'assets/settings.js';
+
+		wp_enqueue_style(
+			'wpevents-settings',
+			WPEVENTS_PLUGIN_URL . 'assets/settings.css',
+			array(),
+			file_exists( $css_path ) ? (string) filemtime( $css_path ) : WPEVENTS_VERSION
+		);
+
 		wp_enqueue_style( 'wp-color-picker' );
 		wp_enqueue_script( 'wp-color-picker' );
+		wp_enqueue_script(
+			'wpevents-settings',
+			WPEVENTS_PLUGIN_URL . 'assets/settings.js',
+			array(),
+			file_exists( $js_path ) ? (string) filemtime( $js_path ) : WPEVENTS_VERSION,
+			true
+		);
 
 		wp_add_inline_script(
 			'wp-color-picker',
@@ -538,17 +786,117 @@ JS;
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+
+		$tab              = self::current_tab();
+		$settings_tabs    = array( 'oprydning', 'udseende', 'links' );
+		$show_settings    = in_array( $tab, $settings_tabs, true );
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
-			<form action="options.php" method="post">
-				<?php
-				settings_fields( 'wpevents_settings_group' );
-				do_settings_sections( self::PAGE_SLUG );
-				submit_button();
-				?>
+			<nav class="nav-tab-wrapper wpevents-settings-tabs" aria-label="<?php echo esc_attr__( 'Indstillingsfaner', 'wp-events' ); ?>">
+				<?php foreach ( self::tabs() as $slug => $label ) : ?>
+					<a
+						href="<?php echo esc_url( self::page_url( $slug ) ); ?>"
+						class="nav-tab<?php echo $tab === $slug ? ' nav-tab-active' : ''; ?>"
+						data-tab="<?php echo esc_attr( $slug ); ?>"
+						role="tab"
+						aria-selected="<?php echo $tab === $slug ? 'true' : 'false'; ?>"
+					>
+						<?php echo esc_html( $label ); ?>
+					</a>
+				<?php endforeach; ?>
+			</nav>
+
+			<form action="options.php" method="post" id="wpevents-settings-form" <?php echo $show_settings ? '' : 'hidden'; ?>>
+				<?php settings_fields( 'wpevents_settings_group' ); ?>
+				<div class="wpevents-settings-panel" data-tab="oprydning" <?php echo 'oprydning' === $tab ? '' : 'hidden'; ?>>
+					<?php self::render_cleanup_section(); ?>
+					<table class="form-table" role="presentation">
+						<?php do_settings_fields( self::PAGE_SLUG, 'wpevents_cleanup' ); ?>
+					</table>
+				</div>
+				<div class="wpevents-settings-panel" data-tab="udseende" <?php echo 'udseende' === $tab ? '' : 'hidden'; ?>>
+					<?php self::render_appearance_section(); ?>
+					<table class="form-table" role="presentation">
+						<?php do_settings_fields( self::PAGE_SLUG, 'wpevents_appearance' ); ?>
+					</table>
+				</div>
+				<div class="wpevents-settings-panel" data-tab="links" <?php echo 'links' === $tab ? '' : 'hidden'; ?>>
+					<?php self::render_permalinks_section(); ?>
+					<table class="form-table" role="presentation">
+						<?php do_settings_fields( self::PAGE_SLUG, 'wpevents_permalinks' ); ?>
+					</table>
+				</div>
+				<?php submit_button(); ?>
 			</form>
-			<?php Reset::render_section(); ?>
+
+			<div class="wpevents-settings-panel" data-tab="nulstil" <?php echo 'nulstil' === $tab ? '' : 'hidden'; ?>>
+				<?php Reset::render_section(); ?>
+			</div>
+			<div class="wpevents-settings-panel" data-tab="opdater" <?php echo 'opdater' === $tab ? '' : 'hidden'; ?>>
+				<?php self::render_update_panel(); ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * GitHub update settings and check button.
+	 *
+	 * @return void
+	 */
+	private static function render_update_panel() {
+		$token_saved = '' !== self::get_github_token();
+		?>
+		<div class="wpevents-update-panel">
+			<p>
+				<?php esc_html_e( 'Pluginet kan hente nye versioner fra GitHub Releases. Til et privat repository skal du gemme en GitHub API-nøgle.', 'wp-events' ); ?>
+			</p>
+			<p>
+				<?php
+				printf(
+					/* translators: %s: installed plugin version */
+					esc_html__( 'Installeret version: %s', 'wp-events' ),
+					esc_html( WPEVENTS_VERSION )
+				);
+				?>
+			</p>
+			<form action="options.php" method="post">
+				<?php settings_fields( 'wpevents_update_group' ); ?>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row">
+							<label for="wpevents_github_token"><?php esc_html_e( 'GitHub API-nøgle', 'wp-events' ); ?></label>
+						</th>
+						<td>
+							<input
+								type="password"
+								id="wpevents_github_token"
+								name="<?php echo esc_attr( self::GITHUB_TOKEN_OPTION ); ?>"
+								value=""
+								class="regular-text"
+								autocomplete="new-password"
+								placeholder="<?php echo esc_attr__( 'Indtast ny nøgle for at opdatere…', 'wp-events' ); ?>"
+							/>
+							<p class="description">
+								<?php
+								if ( $token_saved ) {
+									esc_html_e( 'En API-nøgle er gemt. Lad feltet stå tomt for at beholde den. Nøglen vises aldrig i klartekst.', 'wp-events' );
+								} else {
+									esc_html_e( 'Ingen API-nøgle er gemt endnu. Nøglen vises aldrig i klartekst.', 'wp-events' );
+								}
+								?>
+							</p>
+						</td>
+					</tr>
+				</table>
+				<?php submit_button(); ?>
+			</form>
+			<div class="wpevents-update-actions">
+				<button type="button" class="button wpevents-github-check">
+					<?php esc_html_e( 'Tjek for opdatering', 'wp-events' ); ?>
+				</button>
+			</div>
 		</div>
 		<?php
 	}
@@ -577,7 +925,7 @@ JS;
 	 * @return void
 	 */
 	public static function render_permalinks_section() {
-		echo '<p>' . esc_html__( 'Vælg adressen til oversigtssiden og til den enkelte begivenhed. De nye links gælder, når du gemmer.', 'wp-events' ) . '</p>';
+		echo '<p>' . esc_html__( 'Vælg titlen og adressen til oversigtssiden og til den enkelte begivenhed. De nye links gælder, når du gemmer.', 'wp-events' ) . '</p>';
 	}
 
 	/**
@@ -622,6 +970,68 @@ JS;
 		<p class="description">
 			<?php esc_html_e( 'Number of days after event_end (or event_start if end is missing) before trashing. Default: 30.', 'wp-events' ); ?>
 		</p>
+		<?php
+	}
+
+	/**
+	 * Show theme and plugin Primary/Accent colors side by side.
+	 *
+	 * @return void
+	 */
+	public static function render_color_compare_field() {
+		$settings       = self::get();
+		$theme_primary  = ThemeColors::primary();
+		$theme_accent   = ThemeColors::accent();
+		$plugin_primary = isset( $settings['color_primary'] ) ? (string) $settings['color_primary'] : '';
+		$plugin_accent  = isset( $settings['color_accent'] ) ? (string) $settings['color_accent'] : '';
+		?>
+		<div class="wpevents-color-compare">
+			<div class="wpevents-color-compare__card">
+				<h3><?php esc_html_e( 'Tema', 'wp-events' ); ?></h3>
+				<?php self::render_color_compare_row( __( 'Primary', 'wp-events' ), $theme_primary, '', '', true ); ?>
+				<?php self::render_color_compare_row( __( 'Accent', 'wp-events' ), $theme_accent, '', '', true ); ?>
+			</div>
+			<div class="wpevents-color-compare__card">
+				<h3><?php esc_html_e( 'Plugin', 'wp-events' ); ?></h3>
+				<?php self::render_color_compare_row( __( 'Primary', 'wp-events' ), $plugin_primary, 'wpevents-plugin-primary-swatch', 'wpevents-plugin-primary-value', false ); ?>
+				<?php self::render_color_compare_row( __( 'Accent', 'wp-events' ), $plugin_accent, 'wpevents-plugin-accent-swatch', 'wpevents-plugin-accent-value', false ); ?>
+			</div>
+		</div>
+		<p class="description">
+			<?php esc_html_e( 'Temaets farver vises, når de kan findes i temaet. Plugin-farverne er dem, der bruges, når farvetilstanden er sat til egen palet.', 'wp-events' ); ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * One color comparison row.
+	 *
+	 * @param string $label      Color label.
+	 * @param string $color      Hex color or empty.
+	 * @param string $swatch_id  Optional swatch element id.
+	 * @param string $value_id   Optional value element id.
+	 * @param bool   $from_theme Whether a missing color should say it was not found in the theme.
+	 * @return void
+	 */
+	private static function render_color_compare_row( $label, $color, $swatch_id = '', $value_id = '', $from_theme = false ) {
+		$has_color = is_string( $color ) && '' !== $color;
+		$swatch    = $has_color ? $color : '';
+		$missing   = $from_theme ? __( 'Ikke fundet i temaet', 'wp-events' ) : '—';
+		?>
+		<div class="wpevents-color-compare__row">
+			<span
+				class="wpevents-color-swatch<?php echo $has_color ? '' : ' wpevents-color-swatch--empty'; ?>"
+				<?php echo $swatch_id ? 'id="' . esc_attr( $swatch_id ) . '"' : ''; ?>
+				<?php echo $has_color ? 'style="background-color:' . esc_attr( $swatch ) . ';"' : ''; ?>
+				aria-hidden="true"
+			></span>
+			<span class="wpevents-color-compare__meta">
+				<span class="wpevents-color-compare__label"><?php echo esc_html( $label ); ?></span>
+				<span class="wpevents-color-compare__value" <?php echo $value_id ? 'id="' . esc_attr( $value_id ) . '"' : ''; ?>>
+					<?php echo $has_color ? esc_html( $color ) : esc_html( $missing ); ?>
+				</span>
+			</span>
+		</div>
 		<?php
 	}
 
@@ -697,6 +1107,28 @@ JS;
 				data-default-color="#005a87"
 			/>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Render the archive title field.
+	 *
+	 * @return void
+	 */
+	public static function render_archive_title_field() {
+		$title = self::archive_title();
+		?>
+		<input
+			type="text"
+			id="wpevents_archive_title"
+			name="<?php echo esc_attr( self::OPTION_KEY ); ?>[archive_title]"
+			value="<?php echo esc_attr( $title ); ?>"
+			class="regular-text"
+			placeholder="<?php echo esc_attr__( 'Arrangementer', 'wp-events' ); ?>"
+		/>
+		<p class="description">
+			<?php esc_html_e( 'Vises som overskrift og i browserfanen på oversigtssiden. Tomt felt beholder den nuværende titel.', 'wp-events' ); ?>
+		</p>
 		<?php
 	}
 

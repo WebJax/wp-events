@@ -38,6 +38,24 @@ function wpevents_get_template_part( $slug, $name = null ) {
 }
 
 /**
+ * Heading for the event overview page.
+ *
+ * Uses the title saved under Events → Settings → Links when one is set.
+ *
+ * @param string $fallback Heading used when no custom title is saved.
+ * @return string
+ */
+function wpevents_get_archive_heading( $fallback ) {
+	$title = \WPEvents\Admin\Settings::archive_title();
+
+	if ( '' !== $title ) {
+		return $title;
+	}
+
+	return (string) $fallback;
+}
+
+/**
  * Status badge markup for an event, or an empty string when none applies.
  *
  * Scheduled events have no badge.

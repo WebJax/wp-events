@@ -14,6 +14,7 @@ use WPEvents\Admin\MetaBoxes;
 use WPEvents\Admin\Settings;
 use WPEvents\Import\Tribe;
 use WPEvents\Import\TribeCLI;
+use WPEvents\Updates\GitHubUpdater;
 
 /**
  * Main plugin orchestrator — named callbacks only (no closures for hooks).
@@ -25,6 +26,7 @@ class Plugin {
 	 */
 	public static function init() {
 		add_action( 'plugins_loaded', array( __CLASS__, 'load_textdomain' ) );
+		add_action( 'plugins_loaded', array( __CLASS__, 'register_updater' ), 5 );
 		add_action( 'init', array( __CLASS__, 'register_post_types' ) );
 		add_action( 'init', array( __CLASS__, 'repair_shifted_event_times' ), 20 );
 		add_action( 'init', array( Settings::class, 'maybe_flush_rewrites' ), 99 );
@@ -33,6 +35,16 @@ class Plugin {
 		add_action( 'save_post_event', array( __CLASS__, 'maybe_generate_recurrences' ), 10, 3 );
 		add_action( 'wp_head', array( __CLASS__, 'print_json_ld' ), 99 );
 		add_action( 'plugins_loaded', array( __CLASS__, 'init_features' ) );
+	}
+
+	/**
+	 * Register GitHub updates before other feature modules.
+	 *
+	 * @return void
+	 */
+	public static function register_updater() {
+		$updater = new GitHubUpdater( WPEVENTS_PLUGIN_FILE );
+		$updater->register();
 	}
 
 	/**
