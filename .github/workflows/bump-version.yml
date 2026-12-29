@@ -1,0 +1,78 @@
+name: Bump plugin version
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: main-automation
+  cancel-in-progress: false
+
+jobs:
+  bump-version:
+    name: Bump version by 0.0.1 and publish release
+    runs-on: ubuntu-latest
+    # Skip the commit this job creates so the bump does not loop.
+    if: "!contains(github.event.head_commit.message, '[skip-version-bump]')"
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Bump version in plugin bootstrap
+        id: bump
+        run: |
+          chmod +x .github/scripts/bump-version.sh
+          NEW_VERSION="$(.github/scripts/bump-version.sh wp-events.php)"
+          echo "new_version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Bumped plugin version to ${NEW_VERSION}"
+
+      - name: Commit version bump
+        id: commit
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add wp-events.php
+
+          if git diff --staged --quiet; then
+            echo "Version was not changed – nothing to commit."
+            echo "committed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git commit -m "chore: bump plugin version to ${{ steps.bump.outputs.new_version }} [skip-version-bump]"
+          git push
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Package plugin zip
+        if: steps.commit.outputs.committed == 'true'
+        run: |
+          chmod +x .github/scripts/package-plugin.sh
+          .github/scripts/package-plugin.sh "${{ runner.temp }}/wp-events.zip"
+
+      - name: Publish GitHub release
+        if: steps.commit.outputs.committed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ steps.bump.outputs.new_version }}"
+          TAG="v${VERSION}"
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists."
+            exit 0
+          fi
+
+          gh release create "${TAG}" \
+            --target "$(git rev-parse HEAD)" \
+            --title "WP Events ${VERSION}" \
+            --notes "Automatisk release af plugin-version ${VERSION}." \
+            "${{ runner.temp }}/wp-events.zip"
