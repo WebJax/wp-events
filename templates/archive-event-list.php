@@ -21,7 +21,7 @@ get_header(); ?>
             <h1 class="archive-title">
                 <?php 
                 if ( is_post_type_archive( 'event' ) ) {
-                    echo esc_html__( 'Alle Events', 'wp-events' );
+                    echo esc_html( wpevents_get_archive_heading( __( 'Alle Events', 'wp-events' ) ) );
                 } else {
                     post_type_archive_title();
                 }

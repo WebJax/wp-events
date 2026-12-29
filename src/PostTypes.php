@@ -28,6 +28,7 @@ class PostTypes {
 					'menu_name'     => __( 'WP Events', 'wp-events' ),
 					'add_new'       => __( 'Tilføj Event', 'wp-events' ),
 					'add_new_item'  => __( 'Tilføj Event', 'wp-events' ),
+					'archives'      => Settings::archive_title() ? Settings::archive_title() : __( 'Events', 'wp-events' ),
 				),
 				'public'          => true,
 				'show_in_rest'    => true,

@@ -209,7 +209,6 @@ class Reset {
 			return;
 		}
 		?>
-		<hr />
 		<div class="wpevents-reset-section" style="max-width: 800px; margin-top: 2em; padding: 1em 1.5em; border: 1px solid #d63638; border-left-width: 4px; background: #fff;">
 			<h2><?php esc_html_e( 'Reset plugin', 'wp-events' ); ?></h2>
 			<p>
@@ -321,6 +320,7 @@ class Reset {
 		$defaults = array(
 			'post_type' => 'event',
 			'page'      => Settings::PAGE_SLUG,
+			'tab'       => 'nulstil',
 		);
 
 		return add_query_arg(
