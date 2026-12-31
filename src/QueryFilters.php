@@ -171,11 +171,11 @@ class QueryFilters {
 		}
 
 		$allowed_timeframes = array( 'all', 'upcoming', 'past', 'today', 'this-week', 'this-month' );
-		$timeframe          = isset( $_GET['timeframe'] ) ? sanitize_text_field( wp_unslash( $_GET['timeframe'] ) ) : 'upcoming';
+		$timeframe          = isset( $_GET['timeframe'] ) ? sanitize_text_field( wp_unslash( $_GET['timeframe'] ) ) : 'upcoming'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public archive filter.
 		if ( ! in_array( $timeframe, $allowed_timeframes, true ) ) {
 			$timeframe = 'upcoming';
 		}
-		$category = isset( $_GET['event_category'] ) ? sanitize_title( wp_unslash( $_GET['event_category'] ) ) : '';
+		$category = isset( $_GET['event_category'] ) ? sanitize_title( wp_unslash( $_GET['event_category'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public archive filter.
 
 		// Past lists read best with the most recent event first. Every other view starts at the nearest date.
 		$order = ( 'past' === $timeframe ) ? 'DESC' : 'ASC';
@@ -263,7 +263,7 @@ class QueryFilters {
 			);
 		}
 
-		$search = isset( $_GET['event_search'] ) ? sanitize_text_field( wp_unslash( $_GET['event_search'] ) ) : '';
+		$search = isset( $_GET['event_search'] ) ? sanitize_text_field( wp_unslash( $_GET['event_search'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public archive filter.
 		if ( $search !== '' ) {
 			$query->set( 's', $search );
 		}

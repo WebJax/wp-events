@@ -160,7 +160,7 @@ class Reset {
 
 		$status = '';
 		if ( isset( $_GET[ self::NOTICE_QUERY_ARG ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag after redirect.
-			$status = sanitize_key( wp_unslash( $_GET[ self::NOTICE_QUERY_ARG ] ) );
+			$status = sanitize_key( wp_unslash( $_GET[ self::NOTICE_QUERY_ARG ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag after redirect.
 		}
 
 		if ( $status === '' ) {

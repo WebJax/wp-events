@@ -41,6 +41,7 @@ class EditorPanel {
 			'recurrence_type',
 			'recurrence_interval',
 			'recurrence_end',
+			'recurrence_dates',
 			'event_status',
 			'enable_registration',
 			'max_attendees',
@@ -266,6 +267,11 @@ class EditorPanel {
 				'type'                   => __( 'Type', 'wp-events' ),
 				'interval'               => __( 'Interval', 'wp-events' ),
 				'endDate'                => __( 'End date', 'wp-events' ),
+				'dates'                  => __( 'Dates', 'wp-events' ),
+				'datesHelp'              => __( 'Add one date at a time. Each date uses the event start and end time.', 'wp-events' ),
+				'addDate'                => __( 'Add date', 'wp-events' ),
+				'removeDate'             => __( 'Remove date', 'wp-events' ),
+				'occurrenceDate'         => __( 'Date', 'wp-events' ),
 				'venue'                  => __( 'Venue', 'wp-events' ),
 				'selectVenue'            => __( 'Select a venue...', 'wp-events' ),
 				'organizers'             => __( 'Organizers', 'wp-events' ),
@@ -435,6 +441,10 @@ class EditorPanel {
 			. '.wpevents-event-panel__registration-row{display:flex;justify-content:space-between;gap:0.5rem;margin:0 0 0.5rem}'
 			. '.wpevents-event-panel__registration-name{font-weight:600}'
 			. '.wpevents-event-panel__actions{white-space:nowrap}'
-			. '.wpevents-event-panel__error{margin:0.5rem 0}';
+			. '.wpevents-event-panel__error{margin:0.5rem 0}'
+			. '.wpevents-event-panel__dates{display:flex;flex-direction:column;gap:0.5rem;margin:0.5rem 0}'
+			. '.wpevents-event-panel__date-row{display:flex;gap:0.5rem;align-items:flex-end}'
+			. '.wpevents-event-panel__date-row .components-base-control{flex:1;min-width:0}'
+			. '.wpevents-event-panel__date-help{margin:0 0 0.5rem}';
 	}
 }

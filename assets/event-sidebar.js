@@ -199,6 +199,19 @@
 
 	/**
 	 * @param {*} value
+	 * @return {string[]}
+	 */
+	function dateList( value ) {
+		if ( ! Array.isArray( value ) ) {
+			return [];
+		}
+		return value.map( function ( item ) {
+			return String( item || '' ).slice( 0, 10 );
+		} );
+	}
+
+	/**
+	 * @param {*} value
 	 * @return {string}
 	 */
 	function priceInput( value ) {
@@ -255,7 +268,7 @@
 		const registrations = config.registrations || [];
 		switch ( key ) {
 			case 'recurrence':
-				return !! meta.recurrence_type;
+				return !! meta.recurrence_type || dateList( meta.recurrence_dates ).some( Boolean );
 			case 'organizers':
 				return idList( meta.event_organizer ).length > 0;
 			case 'price':
@@ -810,11 +823,18 @@
 				value: type,
 				options: config.recurrenceTypes || [],
 				onChange: function ( value ) {
-					editMeta( { recurrence_type: value } );
+					const patch = { recurrence_type: value };
+					if ( value === 'custom' && ! dateList( meta.recurrence_dates ).some( Boolean ) ) {
+						const startDate = wallClock( meta.event_start ).slice( 0, 10 );
+						patch.recurrence_dates = startDate ? [ startDate ] : [ '' ];
+					}
+					editMeta( patch );
 				},
 			} ),
 		];
-		if ( type ) {
+		if ( type === 'custom' ) {
+			fields.push( customDateFields( meta ) );
+		} else if ( type ) {
 			fields.push(
 				createElement( TextInput, {
 					key: 'interval',
@@ -842,6 +862,59 @@
 			);
 		}
 		return Section( i18n.recurrence, fields );
+	}
+
+	/**
+	 * Date rows for a custom series. Each click adds one more date field.
+	 *
+	 * @param {Object} meta
+	 * @return {Object}
+	 */
+	function customDateFields( meta ) {
+		const dates = dateList( meta.recurrence_dates );
+		const rows = dates.length ? dates : [ '' ];
+		return createElement(
+			'div',
+			{ key: 'custom-dates' },
+			createElement( 'p', { className: 'wpevents-event-panel__date-help' }, i18n.datesHelp ),
+			createElement(
+				'div',
+				{ className: 'wpevents-event-panel__dates' },
+				rows.map( function ( date, index ) {
+					return createElement(
+						'div',
+						{ key: 'date-' + index, className: 'wpevents-event-panel__date-row' },
+						createElement( TextInput, {
+							id: 'wpevents-recurrence-date-' + index,
+							label: ( i18n.occurrenceDate || 'Date' ) + ' ' + ( index + 1 ),
+							type: 'date',
+							value: date,
+							onChange: function ( value ) {
+								const next = rows.slice();
+								next[ index ] = value;
+								editMeta( { recurrence_dates: next } );
+							},
+						} ),
+						createElement( components.Button, {
+							variant: 'tertiary',
+							isDestructive: true,
+							label: i18n.removeDate,
+							onClick: function () {
+								const next = rows.slice();
+								next.splice( index, 1 );
+								editMeta( { recurrence_dates: next } );
+							},
+						}, i18n.removeDate )
+					);
+				} )
+			),
+			createElement( components.Button, {
+				variant: 'secondary',
+				onClick: function () {
+					editMeta( { recurrence_dates: rows.concat( [ '' ] ) } );
+				},
+			}, i18n.addDate )
+		);
 	}
 
 	/**

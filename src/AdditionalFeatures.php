@@ -116,7 +116,7 @@ class AdditionalFeatures {
 		}
 
 		if ( isset( $_POST['event_status'] ) ) {
-			update_post_meta( $post_id, 'event_status', self::sanitize_event_status( wp_unslash( $_POST['event_status'] ) ) );
+			update_post_meta( $post_id, 'event_status', self::sanitize_event_status( sanitize_text_field( wp_unslash( $_POST['event_status'] ) ) ) );
 		}
 	}
 
@@ -162,34 +162,34 @@ class AdditionalFeatures {
 		?>
 		<table class="form-table">
 			<tr>
-				<th><label for="enable_registration"><?php _e( 'Enable Registration', 'wp-events' ); ?></label></th>
+				<th><label for="enable_registration"><?php esc_html_e( 'Enable Registration', 'wp-events' ); ?></label></th>
 				<td>
 					<label>
 						<input type="checkbox" id="enable_registration" name="enable_registration" value="1" <?php checked( $enable_registration, '1' ); ?>>
-						<?php _e( 'Allow attendees to register for this event', 'wp-events' ); ?>
+						<?php esc_html_e( 'Allow attendees to register for this event', 'wp-events' ); ?>
 					</label>
 				</td>
 			</tr>
 			<tr>
-				<th><label for="max_attendees"><?php _e( 'Maximum Attendees', 'wp-events' ); ?></label></th>
+				<th><label for="max_attendees"><?php esc_html_e( 'Maximum Attendees', 'wp-events' ); ?></label></th>
 				<td>
 					<input type="number" id="max_attendees" name="max_attendees" value="<?php echo esc_attr( $max_attendees ); ?>" min="0" step="1" style="width: 200px;">
-					<p class="description"><?php _e( '0 = unlimited', 'wp-events' ); ?></p>
+					<p class="description"><?php esc_html_e( '0 = unlimited', 'wp-events' ); ?></p>
 				</td>
 			</tr>
 			<tr>
-				<th><label for="registration_deadline"><?php _e( 'Registration Deadline', 'wp-events' ); ?></label></th>
+				<th><label for="registration_deadline"><?php esc_html_e( 'Registration Deadline', 'wp-events' ); ?></label></th>
 				<td>
 					<input type="datetime-local" id="registration_deadline" name="registration_deadline" value="<?php echo esc_attr( $registration_deadline ); ?>" style="width: 300px;">
-					<p class="description"><?php _e( 'Last date/time to register', 'wp-events' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Last date/time to register', 'wp-events' ); ?></p>
 				</td>
 			</tr>
 			<tr>
-				<th><label for="require_approval"><?php _e( 'Require Approval', 'wp-events' ); ?></label></th>
+				<th><label for="require_approval"><?php esc_html_e( 'Require Approval', 'wp-events' ); ?></label></th>
 				<td>
 					<label>
 						<input type="checkbox" id="require_approval" name="require_approval" value="1" <?php checked( $require_approval, '1' ); ?>>
-						<?php _e( 'Registrations require admin approval', 'wp-events' ); ?>
+						<?php esc_html_e( 'Registrations require admin approval', 'wp-events' ); ?>
 					</label>
 				</td>
 			</tr>

@@ -29,15 +29,15 @@ class Columns {
 	 * @return void
 	 */
 	public static function default_admin_sort() {
-		if ( ! isset( $_GET['post_type'] ) || 'event' !== $_GET['post_type'] ) {
+		if ( ! isset( $_GET['post_type'] ) || 'event' !== $_GET['post_type'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- admin list display.
 			return;
 		}
-		if ( isset( $_GET['orderby'] ) ) {
+		if ( isset( $_GET['orderby'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- admin list display.
 			return;
 		}
 
 		$args = array();
-		foreach ( wp_unslash( $_GET ) as $key => $value ) {
+		foreach ( wp_unslash( $_GET ) as $key => $value ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- admin list display.
 			if ( ! is_string( $value ) ) {
 				continue;
 			}

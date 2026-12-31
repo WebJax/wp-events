@@ -219,7 +219,7 @@ class Settings {
 		$tab  = 'oprydning';
 
 		if ( isset( $_GET[ self::TAB_QUERY_ARG ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only tab switch.
-			$tab = sanitize_key( wp_unslash( $_GET[ self::TAB_QUERY_ARG ] ) );
+			$tab = sanitize_key( wp_unslash( $_GET[ self::TAB_QUERY_ARG ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only tab switch.
 		}
 
 		return isset( $tabs[ $tab ] ) ? $tab : 'oprydning';
