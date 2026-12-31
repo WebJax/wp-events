@@ -1103,9 +1103,8 @@ msgstr "Events"
 
 #: src/PostTypes.php:29
 #: src/PostTypes.php:30
-#, fuzzy
-msgid "Tilføj Event"
-msgstr "Alle events"
+msgid "Tilføj event"
+msgstr "Tilføj event"
 
 #: src/PostTypes.php:71
 #: src/PostTypes.php:73
