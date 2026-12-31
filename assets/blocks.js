@@ -1,9 +1,11 @@
 /**
  * WP Events Blocks - Modern WordPress Standard Implementation
  */
-(function(blocks, element, serverSideRender, blockEditor, components, i18n) {
+(function(blocks, element, serverSideRender, blockEditor, components, i18n, apiFetch) {
     var el = element.createElement;
     var __ = i18n.__;
+    var useState = element.useState;
+    var useEffect = element.useEffect;
     var InspectorControls = blockEditor.InspectorControls;
     var PanelBody = components.PanelBody;
     var ToggleControl = components.ToggleControl;
@@ -670,11 +672,150 @@
         }
     });
 
+    function SingleEventEdit(props) {
+        var attributes = props.attributes;
+        var setAttributes = props.setAttributes;
+        var searchState = useState('');
+        var search = searchState[0];
+        var setSearch = searchState[1];
+        var resultsState = useState([]);
+        var results = resultsState[0];
+        var setResults = resultsState[1];
+        var loadingState = useState(false);
+        var loading = loadingState[0];
+        var setLoading = loadingState[1];
+
+        useEffect(function() {
+            var query = search.trim();
+            if (query.length < 2) {
+                setResults([]);
+                setLoading(false);
+                return undefined;
+            }
+
+            var cancelled = false;
+            setLoading(true);
+            var timer = window.setTimeout(function() {
+                apiFetch({
+                    path: '/wp-events/v1/event-search?search=' + encodeURIComponent(query)
+                }).then(function(items) {
+                    if (!cancelled) {
+                        setResults(Array.isArray(items) ? items : []);
+                        setLoading(false);
+                    }
+                }).catch(function() {
+                    if (!cancelled) {
+                        setResults([]);
+                        setLoading(false);
+                    }
+                });
+            }, 250);
+
+            return function() {
+                cancelled = true;
+                window.clearTimeout(timer);
+            };
+        }, [search]);
+
+        function selectEvent(item) {
+            setAttributes({ eventId: item.id });
+            setSearch('');
+            setResults([]);
+        }
+
+        function renderSearch(suffix) {
+            var resultList = null;
+            if (search.trim().length >= 2) {
+                if (loading) {
+                    resultList = el('p', { className: 'wp-events-single-event-search__status' }, __('Searching…', 'wp-events'));
+                } else if (!results.length) {
+                    resultList = el('p', { className: 'wp-events-single-event-search__status' }, __('No events found.', 'wp-events'));
+                } else {
+                    resultList = el('ul', { className: 'wp-events-single-event-search__results' },
+                        results.map(function(item) {
+                            return el('li', { key: suffix + '-' + item.id },
+                                el('button', {
+                                    type: 'button',
+                                    className: 'wp-events-single-event-search__result',
+                                    onClick: function() {
+                                        selectEvent(item);
+                                    }
+                                }, item.title)
+                            );
+                        })
+                    );
+                }
+            }
+
+            return [
+                el(TextControl, {
+                    key: suffix + '-field',
+                    label: __('Search event title', 'wp-events'),
+                    value: search,
+                    placeholder: __('Type at least 2 characters', 'wp-events'),
+                    onChange: setSearch
+                }),
+                resultList
+            ];
+        }
+
+        return [
+            el(InspectorControls, { key: 'inspector' },
+                el(PanelBody, { title: __('Event Settings', 'wp-events') },
+                    renderSearch('inspector'),
+                    attributes.eventId ? el(components.Button, {
+                        variant: 'secondary',
+                        onClick: function() {
+                            setAttributes({ eventId: 0 });
+                        }
+                    }, __('Clear selected event', 'wp-events')) : null
+                )
+            ),
+            el('div', { key: 'canvas', className: 'wp-events-single-event-editor' },
+                el('div', { className: 'wp-events-single-event-search' },
+                    renderSearch('canvas')
+                ),
+                attributes.eventId ? el(serverSideRender, {
+                    block: 'wp-events/single-event',
+                    attributes: attributes
+                }) : el('p', { className: 'wp-events-single-event-search__status' }, __('Search for an event by title.', 'wp-events'))
+            )
+        ];
+    }
+
+    // Single Event Block
+    blocks.registerBlockType('wp-events/single-event', {
+        title: __('Vis Single Event', 'wp-events'),
+        icon: 'calendar-alt',
+        category: 'wp-events',
+        description: __('Search for one event by title and display it as a compact card', 'wp-events'),
+
+        supports: {
+            align: ['left', 'center', 'right', 'wide'],
+            anchor: true,
+            className: true
+        },
+
+        attributes: {
+            eventId: {
+                type: 'number',
+                default: 0
+            }
+        },
+
+        edit: SingleEventEdit,
+
+        save: function() {
+            return null; // Server-side rendered
+        }
+    });
+
 })(
     window.wp.blocks,
     window.wp.element,
     window.wp.serverSideRender,
     window.wp.blockEditor,
     window.wp.components,
-    window.wp.i18n
+    window.wp.i18n,
+    window.wp.apiFetch
 );

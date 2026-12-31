@@ -846,6 +846,8 @@ msgstr "Telefon:"
 
 #: src/ICal.php:66
 #: src/ICal.php:85
+#: src/Blocks.php:1032
+#: src/Blocks.php:1036
 msgid "Event not found."
 msgstr "Begivenheden blev ikke fundet."
 
@@ -921,6 +923,7 @@ msgid "Past"
 msgstr "Forbi"
 
 #: src/Import/Tribe.php:84
+#: assets/blocks.js:732
 msgid "No events found."
 msgstr "Ingen events fundet."
 
@@ -1864,3 +1867,36 @@ msgstr ""
 #: src/Updates/GitHubUpdater.php:400
 msgid "Pluginets hovedfil blev ikke fundet i den downloadede ZIP."
 msgstr ""
+
+#: assets/blocks.js:788
+msgid "Vis Single Event"
+msgstr "Vis Single Event"
+
+#: assets/blocks.js:791
+msgid "Search for one event by title and display it as a compact card"
+msgstr "Søg efter ét event på titel og vis det som et kompakt kort"
+
+#: assets/blocks.js:753
+msgid "Search event title"
+msgstr "Søg på eventtitel"
+
+#: assets/blocks.js:755
+msgid "Type at least 2 characters"
+msgstr "Skriv mindst 2 tegn"
+
+#: assets/blocks.js:730
+msgid "Searching…"
+msgstr "Søger…"
+
+#: assets/blocks.js:764
+msgid "Event Settings"
+msgstr "Eventindstillinger"
+
+#: assets/blocks.js:771
+msgid "Clear selected event"
+msgstr "Fjern valgt event"
+
+#: assets/blocks.js:781
+#: src/Blocks.php:1027
+msgid "Search for an event by title."
+msgstr "Søg efter et event på titel."
