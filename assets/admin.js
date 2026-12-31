@@ -69,6 +69,54 @@ jQuery(document).ready(function($) {
 
     var i18n = (typeof wp_events_admin !== 'undefined' && wp_events_admin.i18n) ? wp_events_admin.i18n : {};
 
+    function syncRecurrenceFields() {
+        var type = $('#wpevents-recurrence-type').val();
+        var isCustom = type === 'custom';
+        $('.wpevents-recurrence-rule').prop('hidden', !type || isCustom);
+        $('.wpevents-recurrence-dates').prop('hidden', !isCustom);
+    }
+
+    function nextRecurrenceDateIndex() {
+        return $('#wpevents-recurrence-date-list .wpevents-recurrence-date-row').length;
+    }
+
+    $(document).on('change', '#wpevents-recurrence-type', syncRecurrenceFields);
+    syncRecurrenceFields();
+
+    $(document).on('click', '.wpevents-recurrence-date-add', function(e) {
+        e.preventDefault();
+        var index = nextRecurrenceDateIndex();
+        var inputId = 'wpevents-recurrence-date-' + index;
+        var $row = $('<p>', { class: 'wpevents-recurrence-date-row' });
+        $('<label>', {
+            class: 'screen-reader-text',
+            for: inputId,
+            text: i18n.date || 'Date'
+        }).appendTo($row);
+        $('<input>', {
+            type: 'date',
+            id: inputId,
+            name: 'recurrence_dates[]'
+        }).appendTo($row);
+        $row.append(document.createTextNode(' '));
+        $('<button>', {
+            type: 'button',
+            class: 'button-link wpevents-recurrence-date-remove',
+            text: i18n.removeDate || 'Remove date'
+        }).appendTo($row);
+        $('#wpevents-recurrence-date-list').append($row);
+        $row.find('input').trigger('focus');
+    });
+
+    $(document).on('click', '.wpevents-recurrence-date-remove', function(e) {
+        e.preventDefault();
+        var $list = $('#wpevents-recurrence-date-list');
+        $(this).closest('.wpevents-recurrence-date-row').remove();
+        if (!$list.find('.wpevents-recurrence-date-row').length) {
+            $('.wpevents-recurrence-date-add').trigger('click');
+        }
+    });
+
     $(document).on('click', '.wpevents-related-toggle', function(e) {
         e.preventDefault();
         var $button = $(this);

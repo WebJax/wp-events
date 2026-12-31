@@ -65,7 +65,7 @@ class TemplateLoader {
 			$default_file = 'single-organizer.php';
 		} elseif ( is_post_type_archive( 'event' ) ) {
 			// Check for view parameter to load alternative templates
-			$view          = isset( $_GET['view'] ) ? sanitize_text_field( wp_unslash( $_GET['view'] ) ) : '';
+			$view          = isset( $_GET['view'] ) ? sanitize_text_field( wp_unslash( $_GET['view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public archive view switch.
 			$allowed_views = array( 'list', 'calendar', 'compact' );
 
 			if ( $view && in_array( $view, $allowed_views, true ) ) {

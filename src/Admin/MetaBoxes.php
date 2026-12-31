@@ -51,9 +51,9 @@ class MetaBoxes {
 		wp_nonce_field( 'wpevents_event_times_nonce', 'wpevents_event_times_nonce' );
 		$start = get_post_meta( $post->ID, 'event_start', true );
 		$end   = get_post_meta( $post->ID, 'event_end', true );
-		echo '<label>' . __( 'Start', 'wp-events' ) . '</label><br />';
+		echo '<label>' . esc_html__( 'Start', 'wp-events' ) . '</label><br />';
 		echo '<input type="datetime-local" name="event_start" value="' . esc_attr( self::local_datetime( $start ) ) . '" style="width:100%" /><br />';
-		echo '<label>' . __( 'End', 'wp-events' ) . '</label><br />';
+		echo '<label>' . esc_html__( 'End', 'wp-events' ) . '</label><br />';
 		echo '<input type="datetime-local" name="event_end" value="' . esc_attr( self::local_datetime( $end ) ) . '" style="width:100%" />';
 	}
 
@@ -112,11 +112,15 @@ class MetaBoxes {
 
 	public static function render_recurrence_box( $post ) {
 		wp_nonce_field( 'wpevents_recurrence_nonce', 'wpevents_recurrence_nonce' );
-		$type     = get_post_meta( $post->ID, 'recurrence_type', true );
-		$interval = get_post_meta( $post->ID, 'recurrence_interval', true );
-		$end      = get_post_meta( $post->ID, 'recurrence_end', true );
-		echo '<label>' . __( 'Type', 'wp-events' ) . '</label><br />';
-		echo '<select name="recurrence_type" style="width:85%">';
+		$type      = get_post_meta( $post->ID, 'recurrence_type', true );
+		$interval  = get_post_meta( $post->ID, 'recurrence_interval', true );
+		$end       = get_post_meta( $post->ID, 'recurrence_end', true );
+		$dates     = Sanitizer::sanitize_dates_array( get_post_meta( $post->ID, 'recurrence_dates', true ) );
+		$is_custom = ( 'custom' === $type );
+		$show_rule = ( '' !== $type && ! $is_custom );
+
+		echo '<label for="wpevents-recurrence-type">' . esc_html__( 'Type', 'wp-events' ) . '</label><br />';
+		echo '<select id="wpevents-recurrence-type" name="recurrence_type" style="width:85%">';
 		$types = array(
 			''        => __( 'None', 'wp-events' ),
 			'daily'   => __( 'Daily', 'wp-events' ),
@@ -129,10 +133,41 @@ class MetaBoxes {
 			echo '<option value="' . esc_attr( $val ) . '"' . selected( $type, $val, false ) . '>' . esc_html( $label ) . '</option>';
 		}
 		echo '</select><br />';
-		echo '<label>' . __( 'Interval', 'wp-events' ) . '</label><br />';
-		echo '<input type="number" name="recurrence_interval" value="' . esc_attr( $interval ) . '" min="1" style="width:100%" /><br />';
-		echo '<label>' . __( 'End date', 'wp-events' ) . '</label><br />';
-		echo '<input type="date" name="recurrence_end" value="' . esc_attr( $end ) . '" style="width:100%" />';
+
+		echo '<div class="wpevents-recurrence-rule"' . ( $show_rule ? '' : ' hidden' ) . '>';
+		echo '<label for="wpevents-recurrence-interval">' . esc_html__( 'Interval', 'wp-events' ) . '</label><br />';
+		echo '<input type="number" id="wpevents-recurrence-interval" name="recurrence_interval" value="' . esc_attr( $interval ) . '" min="1" style="width:100%" /><br />';
+		echo '<label for="wpevents-recurrence-end">' . esc_html__( 'End date', 'wp-events' ) . '</label><br />';
+		echo '<input type="date" id="wpevents-recurrence-end" name="recurrence_end" value="' . esc_attr( $end ) . '" style="width:100%" />';
+		echo '</div>';
+
+		echo '<div class="wpevents-recurrence-dates"' . ( $is_custom ? '' : ' hidden' ) . '>';
+		echo '<p>' . esc_html__( 'Add one date at a time. Each date uses the event start and end time.', 'wp-events' ) . '</p>';
+		echo '<div id="wpevents-recurrence-date-list">';
+		if ( empty( $dates ) ) {
+			$dates = array( '' );
+		}
+		foreach ( $dates as $index => $date ) {
+			self::render_recurrence_date_row( $date, (int) $index );
+		}
+		echo '</div>';
+		echo '<p><button type="button" class="button wpevents-recurrence-date-add">' . esc_html__( 'Add date', 'wp-events' ) . '</button></p>';
+		echo '</div>';
+	}
+
+	/**
+	 * One custom recurrence date field with a remove button.
+	 *
+	 * @param string $date  Y-m-d date or empty.
+	 * @param int    $index Row index for the input id.
+	 */
+	private static function render_recurrence_date_row( $date, $index ) {
+		$input_id = 'wpevents-recurrence-date-' . $index;
+		echo '<p class="wpevents-recurrence-date-row">';
+		echo '<label class="screen-reader-text" for="' . esc_attr( $input_id ) . '">' . esc_html__( 'Date', 'wp-events' ) . '</label>';
+		echo '<input type="date" id="' . esc_attr( $input_id ) . '" name="recurrence_dates[]" value="' . esc_attr( $date ) . '" />';
+		echo ' <button type="button" class="button-link wpevents-recurrence-date-remove">' . esc_html__( 'Remove date', 'wp-events' ) . '</button>';
+		echo '</p>';
 	}
 
 	public static function save_recurrence_meta( $post_id ) {
@@ -146,13 +181,24 @@ class MetaBoxes {
 			return;
 		}
 		if ( isset( $_POST['recurrence_type'] ) ) {
-			update_post_meta( $post_id, 'recurrence_type', Sanitizer::sanitize_recurrence_type( wp_unslash( $_POST['recurrence_type'] ) ) );
+			update_post_meta( $post_id, 'recurrence_type', Sanitizer::sanitize_recurrence_type( sanitize_text_field( wp_unslash( $_POST['recurrence_type'] ) ) ) );
 		}
 		if ( isset( $_POST['recurrence_interval'] ) ) {
 			update_post_meta( $post_id, 'recurrence_interval', absint( $_POST['recurrence_interval'] ) );
 		}
 		if ( isset( $_POST['recurrence_end'] ) ) {
 			update_post_meta( $post_id, 'recurrence_end', sanitize_text_field( wp_unslash( $_POST['recurrence_end'] ) ) );
+		}
+
+		$raw_dates = array();
+		if ( isset( $_POST['recurrence_dates'] ) && is_array( $_POST['recurrence_dates'] ) ) {
+			$raw_dates = array_map( 'sanitize_text_field', wp_unslash( $_POST['recurrence_dates'] ) );
+		}
+		$dates = Sanitizer::sanitize_dates_array( $raw_dates );
+		if ( empty( $dates ) ) {
+			delete_post_meta( $post_id, 'recurrence_dates' );
+		} else {
+			update_post_meta( $post_id, 'recurrence_dates', $dates );
 		}
 	}
 
@@ -342,12 +388,12 @@ class MetaBoxes {
 		}
 
 		echo '<p>';
-		echo '<label for="event_price">' . __( 'Price', 'wp-events' ) . '</label><br>';
+		echo '<label for="event_price">' . esc_html__( 'Price', 'wp-events' ) . '</label><br>';
 		echo '<input type="number" id="event_price" name="event_price" value="' . esc_attr( $price ) . '" min="0" step="0.01" style="width:100%" placeholder="0.00" />';
 		echo '</p>';
 
 		echo '<p>';
-		echo '<label for="event_currency">' . __( 'Currency', 'wp-events' ) . '</label><br>';
+		echo '<label for="event_currency">' . esc_html__( 'Currency', 'wp-events' ) . '</label><br>';
 		echo '<select id="event_currency" name="event_currency" style="width:85%">';
 
 		$currencies = array(
@@ -365,7 +411,7 @@ class MetaBoxes {
 		echo '</select>';
 		echo '</p>';
 
-		echo '<p><small>' . __( 'Leave price empty if the event is free', 'wp-events' ) . '</small></p>';
+		echo '<p><small>' . esc_html__( 'Leave price empty if the event is free', 'wp-events' ) . '</small></p>';
 	}
 
 	public static function save_event_price( $post_id ) {
@@ -417,15 +463,15 @@ class MetaBoxes {
 		wp_nonce_field( 'wpevents_venue_meta_nonce', 'wpevents_venue_meta_nonce' );
 		// Featured Image section.
 		echo '<div style="margin-bottom: 20px;">';
-		echo '<h4>' . __( 'Featured Image', 'wp-events' ) . '</h4>';
+		echo '<h4>' . esc_html__( 'Featured Image', 'wp-events' ) . '</h4>';
 		$featured_image = get_the_post_thumbnail( $post->ID, 'medium' );
 		if ( $featured_image ) {
-			echo '<div style="margin-bottom: 10px;">' . $featured_image . '</div>';
+			echo '<div style="margin-bottom: 10px;">' . wp_kses_post( $featured_image ) . '</div>';
 		}
 		echo '<p>';
-		echo '<input type="button" id="venue_featured_image_button" class="button" value="' . __( 'Set Featured Image', 'wp-events' ) . '" />';
+		echo '<input type="button" id="venue_featured_image_button" class="button" value="' . esc_attr__( 'Set Featured Image', 'wp-events' ) . '" />';
 		if ( $featured_image ) {
-			echo ' <input type="button" id="venue_remove_image_button" class="button" value="' . __( 'Remove Image', 'wp-events' ) . '" />';
+			echo ' <input type="button" id="venue_remove_image_button" class="button" value="' . esc_attr__( 'Remove Image', 'wp-events' ) . '" />';
 		}
 		echo '</p>';
 		echo '</div>';
@@ -450,25 +496,25 @@ class MetaBoxes {
 		}
 
 		// Google Maps settings.
-		echo '<h4>' . __( 'Google Maps', 'wp-events' ) . '</h4>';
+		echo '<h4>' . esc_html__( 'Google Maps', 'wp-events' ) . '</h4>';
 		$show_directions = get_post_meta( $post->ID, 'venue_show_directions', true );
 		echo '<p><label>';
 		echo '<input type="checkbox" name="venue_show_directions" value="1"' . checked( $show_directions, 1, false ) . '>';
-		echo ' ' . __( 'Show "Get Directions" link', 'wp-events' );
+		echo ' ' . esc_html__( 'Show "Get Directions" link', 'wp-events' );
 		echo '</label></p>';
 
 		// Custom Google Maps URL (optional override)
 		$custom_maps_url = get_post_meta( $post->ID, 'venue_custom_maps_url', true );
-		echo '<p><label for="venue_custom_maps_url">' . __( 'Custom Google Maps URL (optional)', 'wp-events' ) . '</label><br>';
+		echo '<p><label for="venue_custom_maps_url">' . esc_html__( 'Custom Google Maps URL (optional)', 'wp-events' ) . '</label><br>';
 		echo '<input type="url" id="venue_custom_maps_url" name="venue_custom_maps_url" value="' . esc_attr( $custom_maps_url ) . '" style="width:100%" placeholder="https://maps.google.com/..." /></p>';
-		echo '<small>' . __( 'Leave empty to auto-generate from address fields', 'wp-events' ) . '</small>';
+		echo '<small>' . esc_html__( 'Leave empty to auto-generate from address fields', 'wp-events' ) . '</small>';
 
 		// Other social media (array)
 		$other_social = get_post_meta( $post->ID, 'venue_other_social', true );
 		if ( ! is_array( $other_social ) ) {
 			$other_social = array();
 		}
-		echo '<p><label>' . __( 'Other Social Media URLs', 'wp-events' ) . '</label><br>';
+		echo '<p><label>' . esc_html__( 'Other Social Media URLs', 'wp-events' ) . '</label><br>';
 		echo '<textarea name="venue_other_social" rows="3" style="width:100%" placeholder="' . esc_attr__( 'One URL per line', 'wp-events' ) . '">' . esc_textarea( implode( "\n", $other_social ) ) . '</textarea></p>';
 	}
 
@@ -580,6 +626,8 @@ class MetaBoxes {
 						'organizerCreated' => __( 'Organizer created.', 'wp-events' ),
 						'createFailed'     => __( 'Could not save. Try again.', 'wp-events' ),
 						'editDetails'      => __( 'Edit details', 'wp-events' ),
+						'date'             => __( 'Date', 'wp-events' ),
+						'removeDate'       => __( 'Remove date', 'wp-events' ),
 					),
 				)
 			);
@@ -588,7 +636,7 @@ class MetaBoxes {
 			wp_enqueue_style( 'wp-events-admin' );
 			wp_add_inline_style(
 				'wp-events-admin',
-				'.wpevents-related-form[hidden]{display:none !important}.wpevents-related-message{margin:8px 0}'
+				'.wpevents-related-form[hidden]{display:none !important}.wpevents-related-message{margin:8px 0}.wpevents-recurrence-rule[hidden],.wpevents-recurrence-dates[hidden]{display:none !important}.wpevents-recurrence-date-row{display:flex;gap:6px;align-items:center}.wpevents-recurrence-date-row input{flex:1;min-width:0}'
 			);
 		}
 	}

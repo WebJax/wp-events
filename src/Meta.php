@@ -136,6 +136,22 @@ class Meta {
 		);
 		register_post_meta(
 			'event',
+			'recurrence_dates',
+			array(
+				'type'              => 'array',
+				'single'            => true,
+				'show_in_rest'      => array(
+					'schema' => array(
+						'type'  => 'array',
+						'items' => array( 'type' => 'string' ),
+					),
+				),
+				'sanitize_callback' => array( Sanitizer::class, 'sanitize_dates_array' ),
+				'auth_callback'     => array( __CLASS__, 'can_edit_event' ),
+			)
+		);
+		register_post_meta(
+			'event',
 			'is_occurrence',
 			array(
 				'type'          => 'boolean',

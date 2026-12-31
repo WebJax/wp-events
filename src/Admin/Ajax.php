@@ -81,6 +81,7 @@ class Ajax {
 	 * Create a venue from the event editor and return it for selection.
 	 */
 	public static function ajax_create_venue() {
+		check_ajax_referer( 'wp_events_admin_nonce', 'nonce' );
 		self::assert_can_create_related();
 
 		$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
@@ -112,6 +113,7 @@ class Ajax {
 	 * Create an organizer from the event editor and return it for selection.
 	 */
 	public static function ajax_create_organizer() {
+		check_ajax_referer( 'wp_events_admin_nonce', 'nonce' );
 		self::assert_can_create_related();
 
 		$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';

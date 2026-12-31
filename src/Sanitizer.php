@@ -130,6 +130,40 @@ class Sanitizer {
 	}
 
 	/**
+	 * Sanitize a list of Y-m-d dates.
+	 *
+	 * Empty values are dropped. Duplicates are removed and the list is sorted
+	 * so occurrence matching stays stable.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string[]
+	 */
+	public static function sanitize_dates_array( $value ) {
+		if ( is_string( $value ) ) {
+			$maybe = json_decode( $value, true );
+			if ( is_array( $maybe ) ) {
+				$value = $maybe;
+			}
+		}
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+
+		$dates = array();
+		foreach ( $value as $item ) {
+			$date = self::sanitize_date( $item );
+			if ( '' !== $date ) {
+				$dates[ $date ] = $date;
+			}
+		}
+
+		$dates = array_values( $dates );
+		sort( $dates );
+
+		return array_slice( $dates, 0, 200 );
+	}
+
+	/**
 	 * Sanitize array of URLs.
 	 *
 	 * @param mixed $value Raw value.

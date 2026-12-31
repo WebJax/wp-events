@@ -10,10 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$current_category  = isset( $_GET['event_category'] ) ? sanitize_text_field( wp_unslash( $_GET['event_category'] ) ) : '';
-$current_timeframe = isset( $_GET['timeframe'] ) ? sanitize_text_field( wp_unslash( $_GET['timeframe'] ) ) : 'upcoming';
-$current_search    = isset( $_GET['event_search'] ) ? sanitize_text_field( wp_unslash( $_GET['event_search'] ) ) : '';
-$view_query        = isset( $_GET['view'] ) ? sanitize_text_field( wp_unslash( $_GET['view'] ) ) : '';
+$current_category  = isset( $_GET['event_category'] ) ? sanitize_text_field( wp_unslash( $_GET['event_category'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public archive filter.
+$current_timeframe = isset( $_GET['timeframe'] ) ? sanitize_text_field( wp_unslash( $_GET['timeframe'] ) ) : 'upcoming'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public archive filter.
+$current_search    = isset( $_GET['event_search'] ) ? sanitize_text_field( wp_unslash( $_GET['event_search'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public archive filter.
+$view_query        = isset( $_GET['view'] ) ? sanitize_text_field( wp_unslash( $_GET['view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public archive filter.
 
 if ( ! in_array( $view_query, array( 'list', 'calendar', 'compact' ), true ) ) {
 	$view_query = '';
@@ -48,10 +48,10 @@ if ( $show_view_switcher ) {
 	$safe_params = array( 'event_category', 'timeframe', 'event_search', 'paged' );
 
 	foreach ( $safe_params as $param ) {
-		if ( ! isset( $_GET[ $param ] ) || ! is_string( $_GET[ $param ] ) ) {
+		if ( ! isset( $_GET[ $param ] ) || ! is_string( $_GET[ $param ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public archive filter.
 			continue;
 		}
-		$value = sanitize_text_field( wp_unslash( $_GET[ $param ] ) );
+		$value = sanitize_text_field( wp_unslash( $_GET[ $param ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public archive filter.
 		if ( '' !== $value ) {
 			$preserved[ $param ] = $value;
 		}

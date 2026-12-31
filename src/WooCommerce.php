@@ -413,12 +413,12 @@ class WooCommerce {
 		<p>
 			<label>
 				<input type="checkbox" name="enable_tickets" value="1" <?php checked( $enable_tickets, '1' ); ?>>
-				<?php _e( 'Enable ticket sales', 'wp-events' ); ?>
+				<?php esc_html_e( 'Enable ticket sales', 'wp-events' ); ?>
 			</label>
 		</p>
 
 		<p>
-			<label><?php _e( 'Ticket Products:', 'wp-events' ); ?></label>
+			<label><?php esc_html_e( 'Ticket Products:', 'wp-events' ); ?></label>
 			<select name="ticket_product_ids[]" multiple size="6" style="width: 100%;">
 				<?php
 				$products = get_posts(
@@ -438,14 +438,14 @@ class WooCommerce {
 				foreach ( $products as $product ) {
 					printf(
 						'<option value="%d" %s>%s</option>',
-						$product->ID,
+						(int) $product->ID,
 						selected( in_array( (int) $product->ID, $ticket_product_ids, true ), true, false ),
 						esc_html( $product->post_title )
 					);
 				}
 				?>
 			</select>
-			<small><?php _e( 'Select one or more WooCommerce products as ticket types. Hold Ctrl/Cmd to select multiple.', 'wp-events' ); ?></small>
+			<small><?php esc_html_e( 'Select one or more WooCommerce products as ticket types. Hold Ctrl/Cmd to select multiple.', 'wp-events' ); ?></small>
 		</p>
 
 		<?php if ( ! empty( $ticket_product_ids ) ) : ?>
@@ -484,14 +484,14 @@ class WooCommerce {
 		<?php endif; ?>
 
 		<p>
-			<label><?php _e( 'Event Capacity:', 'wp-events' ); ?></label>
+			<label><?php esc_html_e( 'Event Capacity:', 'wp-events' ); ?></label>
 			<input type="number" name="ticket_capacity" value="<?php echo esc_attr( $ticket_capacity ); ?>" min="0" step="1" style="width: 100%;">
-			<small><?php _e( 'Shared maximum attendees across all ticket types (0 = unlimited). Each product also keeps its own WooCommerce stock.', 'wp-events' ); ?></small>
+			<small><?php esc_html_e( 'Shared maximum attendees across all ticket types (0 = unlimited). Each product also keeps its own WooCommerce stock.', 'wp-events' ); ?></small>
 		</p>
 
 		<p>
 			<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=product' ) ); ?>" class="button" target="_blank">
-				<?php _e( 'Create New Product', 'wp-events' ); ?>
+				<?php esc_html_e( 'Create New Product', 'wp-events' ); ?>
 			</a>
 		</p>
 		<?php
@@ -542,7 +542,7 @@ class WooCommerce {
 
 		$member_prices = array();
 		if ( isset( $_POST['ticket_member_prices'] ) && is_array( $_POST['ticket_member_prices'] ) ) {
-			$posted_prices = wp_unslash( $_POST['ticket_member_prices'] );
+			$posted_prices = map_deep( wp_unslash( $_POST['ticket_member_prices'] ), 'sanitize_text_field' );
 			foreach ( $posted_prices as $product_id => $amount ) {
 				$product_id = absint( $product_id );
 				if ( $product_id <= 0 || ! in_array( $product_id, $product_ids, true ) ) {
@@ -990,8 +990,8 @@ class WooCommerce {
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce checked above.
-		$raw_login = isset( $_POST['login'] ) ? trim( (string) wp_unslash( $_POST['login'] ) ) : '';
-		$password  = isset( $_POST['password'] ) ? (string) wp_unslash( $_POST['password'] ) : '';
+		$raw_login = isset( $_POST['login'] ) ? sanitize_text_field( wp_unslash( $_POST['login'] ) ) : '';
+		$password  = isset( $_POST['password'] ) ? (string) wp_unslash( $_POST['password'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- passwords must not be altered before wp_signon().
 		$remember  = ! empty( $_POST['remember'] );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 

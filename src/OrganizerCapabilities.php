@@ -220,8 +220,8 @@ class OrganizerCapabilities {
 				'<label style="display: block; margin-bottom: 5px;">
                     <input type="checkbox" name="assigned_organizers[]" value="%d" %s> %s (%s)
                 </label>',
-				$organizer->ID,
-				$checked,
+				(int) $organizer->ID,
+				esc_attr( $checked ),
 				esc_html( $organizer->display_name ),
 				esc_html( $organizer->user_email )
 			);
@@ -265,7 +265,7 @@ class OrganizerCapabilities {
 		}
 
 		global $pagenow, $wpdb;
-		if ( 'edit.php' !== $pagenow || ! isset( $_GET['post_type'] ) || 'event' !== sanitize_key( wp_unslash( $_GET['post_type'] ) ) ) {
+		if ( 'edit.php' !== $pagenow || ! isset( $_GET['post_type'] ) || 'event' !== sanitize_key( wp_unslash( $_GET['post_type'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- admin list display.
 			return;
 		}
 
@@ -376,11 +376,11 @@ class OrganizerCapabilities {
 								<td>
 									<?php
 									if ( $start ) {
-										echo date_i18n( get_option( 'date_format' ), strtotime( $start ) );
+										echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $start ) ) );
 									}
 									?>
 								</td>
-								<td><?php echo ucfirst( $event->post_status ); ?></td>
+								<td><?php echo esc_html( ucfirst( $event->post_status ) ); ?></td>
 								<td>
 									<a href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit', 'wp-events' ); ?></a> |
 									<a href="<?php echo esc_url( get_permalink( $event->ID ) ); ?>" target="_blank"><?php esc_html_e( 'View', 'wp-events' ); ?></a>
@@ -546,7 +546,7 @@ class OrganizerCapabilities {
 						foreach ( $organizers as $org ) {
 							printf(
 								'<option value="%d" %s>%s</option>',
-								$org->ID,
+								(int) $org->ID,
 								selected( $organizer_post_id, $org->ID, false ),
 								esc_html( $org->post_title )
 							);

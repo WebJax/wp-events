@@ -46,8 +46,8 @@ class Tribe {
 		}
 
 		// Handle success message.
-		if ( isset( $_GET['msg'] ) ) {
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sanitize_text_field( wp_unslash( $_GET['msg'] ) ) ) . '</p></div>';
+		if ( isset( $_GET['msg'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only notice after redirect.
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sanitize_text_field( wp_unslash( $_GET['msg'] ) ) ) . '</p></div>'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only notice after redirect.
 		}
 
 		echo '<div class="wrap">';
@@ -68,13 +68,13 @@ class Tribe {
 		echo '</div>';
 
 		// Tabs for filtering.
-		$current_filter = isset( $_GET['filter'] ) ? sanitize_key( wp_unslash( $_GET['filter'] ) ) : 'all';
+		$current_filter = isset( $_GET['filter'] ) ? sanitize_key( wp_unslash( $_GET['filter'] ) ) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- admin list filter.
 		echo '<h2 class="nav-tab-wrapper">';
-		echo '<a href="' . esc_url( add_query_arg( 'filter', 'all' ) ) . '" class="nav-tab' . ( 'all' === $current_filter ? ' nav-tab-active' : '' ) . '">' . esc_html__( 'All Events', 'wp-events' ) . ' (' . $stats['total'] . ')</a>';
-		echo '<a href="' . esc_url( add_query_arg( 'filter', 'available' ) ) . '" class="nav-tab' . ( 'available' === $current_filter ? ' nav-tab-active' : '' ) . '">' . esc_html__( 'Available', 'wp-events' ) . ' (' . $stats['available'] . ')</a>';
-		echo '<a href="' . esc_url( add_query_arg( 'filter', 'imported' ) ) . '" class="nav-tab' . ( 'imported' === $current_filter ? ' nav-tab-active' : '' ) . '">' . esc_html__( 'Imported', 'wp-events' ) . ' (' . $stats['imported'] . ')</a>';
-		echo '<a href="' . esc_url( add_query_arg( 'filter', 'future' ) ) . '" class="nav-tab' . ( 'future' === $current_filter ? ' nav-tab-active' : '' ) . '">' . esc_html__( 'Future', 'wp-events' ) . ' (' . $stats['future'] . ')</a>';
-		echo '<a href="' . esc_url( add_query_arg( 'filter', 'past' ) ) . '" class="nav-tab' . ( 'past' === $current_filter ? ' nav-tab-active' : '' ) . '">' . esc_html__( 'Past', 'wp-events' ) . ' (' . $stats['past'] . ')</a>';
+		echo '<a href="' . esc_url( add_query_arg( 'filter', 'all' ) ) . '" class="nav-tab' . ( 'all' === $current_filter ? ' nav-tab-active' : '' ) . '">' . esc_html__( 'All Events', 'wp-events' ) . ' (' . esc_html( (string) $stats['total'] ) . ')</a>';
+		echo '<a href="' . esc_url( add_query_arg( 'filter', 'available' ) ) . '" class="nav-tab' . ( 'available' === $current_filter ? ' nav-tab-active' : '' ) . '">' . esc_html__( 'Available', 'wp-events' ) . ' (' . esc_html( (string) $stats['available'] ) . ')</a>';
+		echo '<a href="' . esc_url( add_query_arg( 'filter', 'imported' ) ) . '" class="nav-tab' . ( 'imported' === $current_filter ? ' nav-tab-active' : '' ) . '">' . esc_html__( 'Imported', 'wp-events' ) . ' (' . esc_html( (string) $stats['imported'] ) . ')</a>';
+		echo '<a href="' . esc_url( add_query_arg( 'filter', 'future' ) ) . '" class="nav-tab' . ( 'future' === $current_filter ? ' nav-tab-active' : '' ) . '">' . esc_html__( 'Future', 'wp-events' ) . ' (' . esc_html( (string) $stats['future'] ) . ')</a>';
+		echo '<a href="' . esc_url( add_query_arg( 'filter', 'past' ) ) . '" class="nav-tab' . ( 'past' === $current_filter ? ' nav-tab-active' : '' ) . '">' . esc_html__( 'Past', 'wp-events' ) . ' (' . esc_html( (string) $stats['past'] ) . ')</a>';
 		echo '</h2>';
 
 		// Get events list.

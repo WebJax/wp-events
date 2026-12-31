@@ -95,7 +95,7 @@ class ICal {
 		header( 'Cache-Control: no-cache, must-revalidate' );
 		header( 'Expires: Sat, 26 Jul 1997 05:00:00 GMT' );
 
-		echo $ical_content;
+		echo $ical_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- iCal download is not HTML.
 	}
 
 	/**

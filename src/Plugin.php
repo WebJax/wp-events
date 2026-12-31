@@ -32,7 +32,7 @@ class Plugin {
 		add_action( 'init', array( Settings::class, 'maybe_flush_rewrites' ), 99 );
 		add_action( 'init', array( __CLASS__, 'register_shortcodes' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_admin_columns' ) );
-		add_action( 'save_post_event', array( __CLASS__, 'maybe_generate_recurrences' ), 10, 3 );
+		add_action( 'save_post_event', array( __CLASS__, 'maybe_generate_recurrences' ), 20, 3 );
 		add_action( 'wp_head', array( __CLASS__, 'print_json_ld' ), 99 );
 		add_action( 'plugins_loaded', array( __CLASS__, 'init_features' ) );
 	}
@@ -88,6 +88,11 @@ class Plugin {
 	 * @param bool     $update  Whether this is an update.
 	 */
 	public static function maybe_generate_recurrences( $post_id, $post, $update ) {
+		// REST stores meta after save_post. Recurrence::init() regenerates then.
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			return;
+		}
+
 		Recurrence::maybe_generate_recurrences( $post_id, $post, $update );
 	}
 

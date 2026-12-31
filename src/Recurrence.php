@@ -40,6 +40,24 @@ class Recurrence {
 	 */
 	public static function init() {
 		add_filter( 'wp_robots', array( __CLASS__, 'filter_robots' ) );
+		add_action( 'rest_after_insert_event', array( __CLASS__, 'generate_after_rest' ), 20, 3 );
+	}
+
+	/**
+	 * Generate occurrences after the block editor has stored event meta.
+	 *
+	 * @param \WP_Post         $post     Saved event.
+	 * @param \WP_REST_Request $request  Request object.
+	 * @param bool             $creating Whether this insert created the post.
+	 */
+	public static function generate_after_rest( $post, $request, $creating ) {
+		unset( $request );
+
+		if ( ! $post instanceof \WP_Post ) {
+			return;
+		}
+
+		self::maybe_generate_recurrences( (int) $post->ID, $post, ! $creating );
 	}
 
 	/**
@@ -89,28 +107,33 @@ class Recurrence {
 			return;
 		}
 
-		$interval = max( 1, (int) get_post_meta( $post_id, 'recurrence_interval', true ) );
-		$end_date = get_post_meta( $post_id, 'recurrence_end', true );
-		$start    = get_post_meta( $post_id, 'event_start', true );
-		$end      = get_post_meta( $post_id, 'event_end', true );
-		if ( ! $start || ! $end_date ) {
+		$start = get_post_meta( $post_id, 'event_start', true );
+		$end   = get_post_meta( $post_id, 'event_end', true );
+		if ( ! $start ) {
 			return;
 		}
 
 		$start_ts = strtotime( $start );
 		$end_ts   = $end ? strtotime( $end ) : null;
-		$until_ts = strtotime( $end_date . ' 23:59:59' );
-		if ( ! $start_ts || ! $until_ts ) {
+		if ( ! $start_ts ) {
+			return;
+		}
+
+		$timestamps = ( 'custom' === $type )
+			? self::custom_timestamps( $post_id, $start_ts )
+			: self::rule_timestamps( $post_id, $type, $start_ts );
+
+		if ( empty( $timestamps ) ) {
+			if ( 'custom' === $type ) {
+				self::delete_parent_occurrences( $post_id );
+			}
 			return;
 		}
 
 		$existing_by_date = self::get_existing_occurrences_by_date( $post_id );
 		$keep_ids         = array();
 
-		$cursor = $start_ts;
-		$count  = 0;
-		$max    = 200;
-		while ( $cursor <= $until_ts && $count < $max ) {
+		foreach ( $timestamps as $cursor ) {
 			$date_key      = wp_date( 'Y-m-d', $cursor, wp_timezone() );
 			$new_start     = wp_date( DATE_ATOM, $cursor, wp_timezone() );
 			$new_end       = $end_ts ? wp_date( DATE_ATOM, $cursor + ( $end_ts - $start_ts ), wp_timezone() ) : '';
@@ -121,8 +144,45 @@ class Recurrence {
 				$keep_ids[] = $occurrence_id;
 				unset( $existing_by_date[ $date_key ] );
 			}
+		}
 
-			$next = self::advance( $cursor, $type, $interval );
+		foreach ( $existing_by_date as $stale_id ) {
+			if ( $stale_id && ! in_array( (int) $stale_id, $keep_ids, true ) ) {
+				wp_delete_post( (int) $stale_id, true );
+			}
+		}
+
+		self::flush_hidden_parents_cache();
+	}
+
+	/**
+	 * Build occurrence timestamps from a daily/weekly/monthly/yearly rule.
+	 *
+	 * @param int    $post_id  Parent event ID.
+	 * @param string $type     Recurrence type.
+	 * @param int    $start_ts Parent start timestamp.
+	 * @return int[]
+	 */
+	protected static function rule_timestamps( $post_id, $type, $start_ts ) {
+		$interval = max( 1, (int) get_post_meta( $post_id, 'recurrence_interval', true ) );
+		$end_date = get_post_meta( $post_id, 'recurrence_end', true );
+		if ( ! $end_date ) {
+			return array();
+		}
+
+		$until_ts = strtotime( $end_date . ' 23:59:59' );
+		if ( ! $until_ts ) {
+			return array();
+		}
+
+		$timestamps = array();
+		$cursor     = $start_ts;
+		$count      = 0;
+		$max        = 200;
+
+		while ( $cursor <= $until_ts && $count < $max ) {
+			$timestamps[] = $cursor;
+			$next         = self::advance( $cursor, $type, $interval );
 			if ( $next <= $cursor ) {
 				break;
 			}
@@ -130,8 +190,47 @@ class Recurrence {
 			++$count;
 		}
 
-		foreach ( $existing_by_date as $stale_id ) {
-			if ( $stale_id && ! in_array( (int) $stale_id, $keep_ids, true ) ) {
+		return $timestamps;
+	}
+
+	/**
+	 * Build occurrence timestamps from the dates picked for a custom series.
+	 *
+	 * Each date keeps the parent event's start time.
+	 *
+	 * @param int $post_id  Parent event ID.
+	 * @param int $start_ts Parent start timestamp.
+	 * @return int[]
+	 */
+	protected static function custom_timestamps( $post_id, $start_ts ) {
+		$dates = Sanitizer::sanitize_dates_array( get_post_meta( $post_id, 'recurrence_dates', true ) );
+		$time  = wp_date( 'H:i:s', $start_ts, wp_timezone() );
+		if ( ! is_string( $time ) || '' === $time ) {
+			return array();
+		}
+
+		$timestamps = array();
+		foreach ( $dates as $date ) {
+			try {
+				$local = new \DateTimeImmutable( $date . ' ' . $time, wp_timezone() );
+			} catch ( \Exception $e ) {
+				unset( $e );
+				continue;
+			}
+			$timestamps[] = $local->getTimestamp();
+		}
+
+		return $timestamps;
+	}
+
+	/**
+	 * Delete every occurrence that belongs to a parent event.
+	 *
+	 * @param int $parent_id Parent event ID.
+	 */
+	protected static function delete_parent_occurrences( $parent_id ) {
+		foreach ( self::get_existing_occurrences_by_date( $parent_id ) as $stale_id ) {
+			if ( $stale_id ) {
 				wp_delete_post( (int) $stale_id, true );
 			}
 		}
