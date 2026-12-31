@@ -1213,7 +1213,7 @@ msgstr ""
 
 #: src/PostTypes.php:29
 #: src/PostTypes.php:30
-msgid "Tilføj Event"
+msgid "Tilføj event"
 msgstr ""
 
 #: src/PostTypes.php:71

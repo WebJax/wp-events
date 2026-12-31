@@ -130,8 +130,40 @@ class Columns {
 		}
 
 		if ( 'event_start' === $orderby ) {
-			$query->set( 'meta_key', 'event_start' );
-			$query->set( 'orderby', 'meta_value' );
+			$order      = $query->get( 'order' ) ? $query->get( 'order' ) : 'DESC';
+			$meta_query = $query->get( 'meta_query' );
+			if ( ! is_array( $meta_query ) ) {
+				$meta_query = array();
+			}
+
+			// Include events without a start date, such as new drafts.
+			$start_sort = array(
+				'relation'                    => 'OR',
+				'wpevents_event_start_exists' => array(
+					'key'     => 'event_start',
+					'compare' => 'EXISTS',
+					'type'    => 'CHAR',
+				),
+				array(
+					'key'     => 'event_start',
+					'compare' => 'NOT EXISTS',
+				),
+			);
+
+			if ( empty( $meta_query ) ) {
+				$query->set( 'meta_query', $start_sort );
+			} else {
+				$query->set(
+					'meta_query',
+					array(
+						'relation' => 'AND',
+						$meta_query,
+						$start_sort,
+					)
+				);
+			}
+
+			$query->set( 'orderby', array( 'wpevents_event_start_exists' => $order ) );
 		}
 	}
 }
