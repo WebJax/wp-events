@@ -1,0 +1,156 @@
+{
+    "translation-revision-date": "2026-12-02 03:30+0100",
+    "generator": "WP-CLI\/2.12.0",
+    "source": "assets\/blocks.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "da_DK",
+                "plural-forms": "nplurals=2; plural=(n != 1);"
+            },
+            "Event Price": [
+                "Eventpris"
+            ],
+            "No events found.": [
+                "Ingen events fundet."
+            ],
+            "Event Organizer": [
+                "Arrang\u00f8r af events"
+            ],
+            "Event Venue": [
+                "Eventsted"
+            ],
+            "Display event venue information": [
+                "Vis oplysninger om spillestedet"
+            ],
+            "Venue Settings": [
+                "Indstillinger for spillested"
+            ],
+            "Show Address": [
+                "Vis adresse"
+            ],
+            "Show Contact Info": [
+                "Vis kontaktoplysninger"
+            ],
+            "Show Directions Link": [
+                "Vis rutevejledning"
+            ],
+            "Link to Venue Page": [
+                "Link til spillestedssiden"
+            ],
+            "Display event organizer name": [
+                "Vis navn p\u00e5 arrang\u00f8ren"
+            ],
+            "Event Schedule": [
+                "Eventplan"
+            ],
+            "Display event date and time in one schedule block": [
+                "Vis eventdato og -klokkesl\u00e6t i en tidsplanblok"
+            ],
+            "Schedule Settings": [
+                "Indstillinger for tidsplan"
+            ],
+            "Display Mode": [
+                "Visningstilstand"
+            ],
+            "Combined": [
+                "Kombineret"
+            ],
+            "Start Only": [
+                "Start kun"
+            ],
+            "End Only": [
+                "Kun afslutning"
+            ],
+            "Time Separator": [
+                "Tidsudskiller"
+            ],
+            "Date Format": [
+                "Datoformat"
+            ],
+            "Time Format": [
+                "Tidsformat"
+            ],
+            "Show Label": [
+                "Vis etiket"
+            ],
+            "Custom Label": [
+                "Brugerdefineret etiket"
+            ],
+            "Bold Label": [
+                "Fed etiket"
+            ],
+            "Italic Label": [
+                "Kursiv etiket"
+            ],
+            "Events List": [
+                "Liste over events"
+            ],
+            "Display a list of upcoming events": [
+                "Vis en liste over kommende events"
+            ],
+            "List Settings": [
+                "Listeindstillinger"
+            ],
+            "Number of Events": [
+                "Antal events"
+            ],
+            "Events Carousel": [
+                "Arrangementskarrusel"
+            ],
+            "Display events in a carousel format": [
+                "Vis events i et karruselformat"
+            ],
+            "Carousel Settings": [
+                "Karruselindstillinger"
+            ],
+            "Display event price with currency": [
+                "Vis eventpris med valuta"
+            ],
+            "Price Settings": [
+                "Prisindstillinger"
+            ],
+            "Enter custom text for the label": [
+                "Indtast tilpasset tekst til etiketten"
+            ],
+            "Show Currency Symbol": [
+                "Vis valutasymbol"
+            ],
+            "Currency Position": [
+                "Valutaposition"
+            ],
+            "After amount (100 DKK)": [
+                "Efter bel\u00f8b (100 DKK)"
+            ],
+            "Before amount (DKK 100)": [
+                "F\u00f8r bel\u00f8b (100 kr.)"
+            ],
+            "Vis Single Event": [
+                "Vis Single Event"
+            ],
+            "Search for one event by title and display it as a compact card": [
+                "S\u00f8g efter \u00e9t event p\u00e5 titel og vis det som et kompakt kort"
+            ],
+            "Search event title": [
+                "S\u00f8g p\u00e5 eventtitel"
+            ],
+            "Type at least 2 characters": [
+                "Skriv mindst 2 tegn"
+            ],
+            "Searching\u2026": [
+                "S\u00f8ger\u2026"
+            ],
+            "Event Settings": [
+                "Eventindstillinger"
+            ],
+            "Clear selected event": [
+                "Fjern valgt event"
+            ],
+            "Search for an event by title.": [
+                "S\u00f8g efter et event p\u00e5 titel."
+            ]
+        }
+    }
+}

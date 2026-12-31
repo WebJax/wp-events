@@ -1631,6 +1631,34 @@ i.icon-location:before {
     margin-top: 2px;
 }
 
+.wp-events-single-event .event-card-compact {
+    margin: 0;
+}
+
+.wp-events-single-event .event-card-link {
+    flex-wrap: wrap;
+}
+
+.wp-events-single-event .event-content {
+    min-width: min(100%, 14rem);
+    flex: 1 1 14rem;
+}
+
+.event-card-compact .event-image {
+    flex: 0 0 72px;
+    width: 72px;
+    height: 72px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.event-card-compact .event-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .event-card-compact .event-content {
     flex: 1;
     display: flex;

@@ -956,6 +956,8 @@ msgstr ""
 
 #: src/ICal.php:66
 #: src/ICal.php:85
+#: src/Blocks.php:1032
+#: src/Blocks.php:1036
 msgid "Event not found."
 msgstr ""
 
@@ -1031,6 +1033,7 @@ msgid "Past"
 msgstr ""
 
 #: src/Import/Tribe.php:84
+#: assets/blocks.js:732
 msgid "No events found."
 msgstr ""
 
@@ -1836,4 +1839,37 @@ msgstr ""
 
 #: assets/blocks.js:648
 msgid "Before amount (DKK 100)"
+msgstr ""
+
+#: assets/blocks.js:788
+msgid "Vis Single Event"
+msgstr ""
+
+#: assets/blocks.js:791
+msgid "Search for one event by title and display it as a compact card"
+msgstr ""
+
+#: assets/blocks.js:753
+msgid "Search event title"
+msgstr ""
+
+#: assets/blocks.js:755
+msgid "Type at least 2 characters"
+msgstr ""
+
+#: assets/blocks.js:730
+msgid "Searching…"
+msgstr ""
+
+#: assets/blocks.js:764
+msgid "Event Settings"
+msgstr ""
+
+#: assets/blocks.js:771
+msgid "Clear selected event"
+msgstr ""
+
+#: assets/blocks.js:781
+#: src/Blocks.php:1027
+msgid "Search for an event by title."
 msgstr ""

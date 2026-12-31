@@ -156,3 +156,39 @@
     color: #00a0d2;
     font-weight: 600;
 }
+
+.wp-events-single-event-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wp-events-single-event-search__results {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    max-height: 220px;
+    overflow: auto;
+}
+
+.wp-events-single-event-search__result {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+}
+
+.wp-events-single-event-search__result:hover,
+.wp-events-single-event-search__result:focus {
+    background: #f0f0f1;
+}
+
+.wp-events-single-event-search__status {
+    margin: 8px 0 0;
+    color: #646970;
+}

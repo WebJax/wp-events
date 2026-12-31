@@ -19,6 +19,8 @@ class Blocks {
 		// Register blocks on init
 		add_action( 'init', array( __CLASS__, 'register_all_blocks' ), 20 );
 
+		add_action( 'rest_api_init', array( __CLASS__, 'register_rest_routes' ) );
+
 		// Enqueue scripts for editor
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'enqueue_editor_scripts' ) );
 
@@ -413,6 +415,108 @@ class Blocks {
 				),
 			)
 		);
+
+		register_block_type(
+			'wp-events/single-event',
+			array(
+				'render_callback' => array( __CLASS__, 'render_single_event_block' ),
+				'supports'        => array(
+					'align'     => array( 'left', 'center', 'right', 'wide' ),
+					'anchor'    => true,
+					'className' => true,
+				),
+				'attributes'      => array(
+					'eventId' => array(
+						'type'    => 'number',
+						'default' => 0,
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Register editor search for the single event block.
+	 *
+	 * @return void
+	 */
+	public static function register_rest_routes() {
+		register_rest_route(
+			'wp-events/v1',
+			'/event-search',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'rest_search_events' ),
+				'permission_callback' => array( __CLASS__, 'can_search_events' ),
+				'args'                => array(
+					'search' => array(
+						'type'              => 'string',
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Editors who can work with events may search titles.
+	 *
+	 * @return bool
+	 */
+	public static function can_search_events() {
+		return current_user_can( 'edit_events' ) || current_user_can( 'edit_posts' );
+	}
+
+	/**
+	 * Search events by title for the single event block.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response
+	 */
+	public static function rest_search_events( $request ) {
+		$search = trim( (string) $request->get_param( 'search' ) );
+		if ( strlen( $search ) < 2 ) {
+			return rest_ensure_response( array() );
+		}
+
+		$statuses = array( 'publish' );
+		if ( current_user_can( 'edit_events' ) ) {
+			$statuses = array( 'publish', 'future', 'draft', 'pending', 'private' );
+		}
+
+		$events  = get_posts(
+			array(
+				'post_type'      => 'event',
+				'post_status'    => $statuses,
+				's'              => $search,
+				'posts_per_page' => 30,
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+			)
+		);
+		$results = array();
+
+		foreach ( $events as $event ) {
+			if ( false === stripos( $event->post_title, $search ) ) {
+				continue;
+			}
+			if ( ! current_user_can( 'read_post', (int) $event->ID ) ) {
+				continue;
+			}
+
+			$results[] = array(
+				'id'     => (int) $event->ID,
+				'title'  => html_entity_decode( get_the_title( $event ), ENT_QUOTES, get_bloginfo( 'charset' ) ),
+				'status' => $event->post_status,
+			);
+
+			if ( count( $results ) >= 10 ) {
+				break;
+			}
+		}
+
+		return rest_ensure_response( $results );
 	}
 
 	/**
@@ -423,9 +527,15 @@ class Blocks {
 		wp_enqueue_script(
 			'wp-events-blocks',
 			WPEVENTS_PLUGIN_URL . 'assets/blocks.js',
-			array( 'wp-blocks', 'wp-element', 'wp-server-side-render', 'wp-block-editor', 'wp-components' ),
+			array( 'wp-blocks', 'wp-element', 'wp-server-side-render', 'wp-block-editor', 'wp-components', 'wp-api-fetch', 'wp-i18n' ),
 			WPEVENTS_VERSION,
 			true
+		);
+
+		wp_set_script_translations(
+			'wp-events-blocks',
+			'wp-events',
+			WPEVENTS_PLUGIN_DIR . 'languages'
 		);
 
 		// Enqueue blocks CSS
@@ -899,5 +1009,122 @@ class Blocks {
 		return $output;
 	}
 
+	/**
+	 * Render one selected event as a compact card.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string
+	 */
+	public static function render_single_event_block( $attributes ) {
+		$event_id = isset( $attributes['eventId'] ) ? absint( $attributes['eventId'] ) : 0;
+		$wrapper  = get_block_wrapper_attributes(
+			array(
+				'class' => 'wp-events-single-event',
+			)
+		);
+
+		if ( ! $event_id ) {
+			return '<div ' . $wrapper . '><p>' . esc_html__( 'Search for an event by title.', 'wp-events' ) . '</p></div>';
+		}
+
+		$event = get_post( $event_id );
+		if ( ! $event || 'event' !== $event->post_type || ! current_user_can( 'read_post', $event_id ) ) {
+			return '<div ' . $wrapper . '><p>' . esc_html__( 'Event not found.', 'wp-events' ) . '</p></div>';
+		}
+
+		if ( 'publish' !== $event->post_status && ! current_user_can( 'edit_post', $event_id ) ) {
+			return '<div ' . $wrapper . '><p>' . esc_html__( 'Event not found.', 'wp-events' ) . '</p></div>';
+		}
+
+		$start_date = get_post_meta( $event_id, 'event_start', true );
+		$end_date   = get_post_meta( $event_id, 'event_end', true );
+		$venue_id   = (int) get_post_meta( $event_id, 'event_venue', true );
+		$venue_name = $venue_id ? get_the_title( $venue_id ) : '';
+		$when       = self::format_event_when( $start_date, $end_date );
+		$date_parts = self::event_date_parts( $start_date );
+		$image      = get_the_post_thumbnail(
+			$event_id,
+			'medium',
+			array(
+				'alt' => get_the_title( $event_id ),
+			)
+		);
+
+		$output  = '<div ' . $wrapper . '>';
+		$output .= '<article class="event-card event-card-compact">';
+		$output .= '<a href="' . esc_url( get_permalink( $event_id ) ) . '" class="event-card-link">';
+
+		if ( $date_parts ) {
+			$output .= '<div class="event-date-badge">';
+			$output .= '<span class="day">' . esc_html( $date_parts['day'] ) . '</span>';
+			$output .= '<span class="month">' . esc_html( $date_parts['month'] ) . '</span>';
+			$output .= '</div>';
+		}
+
+		if ( $image ) {
+			$output .= '<div class="event-image">' . wp_kses_post( $image ) . '</div>';
+		}
+
+		$output .= '<div class="event-content">';
+		$output .= '<h3 class="event-title">' . esc_html( get_the_title( $event_id ) ) . '</h3>';
+		$output .= '<div class="event-meta">';
+
+		if ( $when ) {
+			$output .= '<span class="event-time"><span class="icon-calendar"></span>' . esc_html( $when ) . '</span>';
+		}
+
+		if ( $venue_name ) {
+			$output .= '<span class="event-venue"><span class="icon-location"></span>' . esc_html( $venue_name ) . '</span>';
+		}
+
+		$output .= '</div></div>';
+		$output .= '<span class="event-arrow icon-right-dir"></span>';
+		$output .= '</a></article></div>';
+
+		return $output;
+	}
+
+	/**
+	 * Date badge parts for a start datetime.
+	 *
+	 * @param string $start_date Event start.
+	 * @return array{day:string,month:string}|array{}
+	 */
+	private static function event_date_parts( $start_date ) {
+		$start_ts = $start_date ? strtotime( $start_date ) : false;
+		if ( ! $start_ts ) {
+			return array();
+		}
+
+		return array(
+			'day'   => wp_date( 'j', $start_ts ),
+			'month' => wp_date( 'M', $start_ts ),
+		);
+	}
+
+	/**
+	 * Format event start and end for the compact card.
+	 *
+	 * @param string $start_date Event start.
+	 * @param string $end_date   Event end.
+	 * @return string
+	 */
+	private static function format_event_when( $start_date, $end_date ) {
+		$start_ts = $start_date ? strtotime( $start_date ) : false;
+		if ( ! $start_ts ) {
+			return '';
+		}
+
+		$end_ts = $end_date ? strtotime( $end_date ) : false;
+		if ( ! $end_ts ) {
+			return wp_date( 'j. M Y, H:i', $start_ts );
+		}
+
+		if ( wp_date( 'Y-m-d', $start_ts ) === wp_date( 'Y-m-d', $end_ts ) ) {
+			return wp_date( 'j. M Y, H:i', $start_ts ) . ' – ' . wp_date( 'H:i', $end_ts );
+		}
+
+		return wp_date( 'j. M Y, H:i', $start_ts ) . ' – ' . wp_date( 'j. M Y, H:i', $end_ts );
+	}
 
 }
